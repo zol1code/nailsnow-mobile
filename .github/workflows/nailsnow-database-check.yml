@@ -1,4 +1,3 @@
-
 name: NailsNow Database Check
 
 on:
@@ -45,69 +44,75 @@ jobs:
               actual bigint
           );
 
-          INSERT INTO inventory
-          VALUES
+          INSERT INTO inventory VALUES
           ('tables', 14, (
-              SELECT COUNT(*) FROM pg_tables
-              WHERE schemaname = 'public'
+              SELECT count(*)
+              FROM information_schema.tables
+              WHERE table_schema = 'public'
+              AND table_type = 'BASE TABLE'
           )),
           ('columns', 141, (
-              SELECT COUNT(*)
+              SELECT count(*)
               FROM information_schema.columns
               WHERE table_schema = 'public'
           )),
           ('constraints', 77, (
-              SELECT COUNT(*)
+              SELECT count(*)
               FROM pg_constraint c
               JOIN pg_class t ON t.oid = c.conrelid
               JOIN pg_namespace n ON n.oid = t.relnamespace
               WHERE n.nspname = 'public'
-              AND t.relkind IN ('r', 'p')
           )),
           ('indexes', 29, (
-              SELECT COUNT(*) FROM pg_indexes
+              SELECT count(*)
+              FROM pg_indexes
               WHERE schemaname = 'public'
-          )),
-          ('public_policies', 32, (
-              SELECT COUNT(*) FROM pg_policies
-              WHERE schemaname = 'public'
-          )),
-          ('storage_policies', 7, (
-              SELECT COUNT(*) FROM pg_policies
-              WHERE schemaname = 'storage'
-              AND tablename = 'objects'
-          )),
-          ('application_functions', 34, (
-              SELECT COUNT(*)
-              FROM pg_proc p
-              JOIN pg_namespace n ON n.oid = p.pronamespace
-              WHERE n.nspname = 'public'
-              AND p.prokind = 'f'
-              AND NOT EXISTS (
-                  SELECT 1 FROM pg_depend d
-                  WHERE d.classid = 'pg_proc'::regclass
-                  AND d.objid = p.oid
-                  AND d.deptype = 'e'
-              )
           )),
           ('triggers', 11, (
-              SELECT COUNT(*)
+              SELECT count(*)
               FROM pg_trigger t
               JOIN pg_class c ON c.oid = t.tgrelid
               JOIN pg_namespace n ON n.oid = c.relnamespace
               WHERE n.nspname = 'public'
               AND NOT t.tgisinternal
           )),
+          ('public_policies', 32, (
+              SELECT count(*)
+              FROM pg_policies
+              WHERE schemaname = 'public'
+          )),
+          ('storage_policies', 7, (
+              SELECT count(*)
+              FROM pg_policies
+              WHERE schemaname = 'storage'
+              AND tablename = 'objects'
+          )),
           ('rls_enabled_tables', 14, (
-              SELECT COUNT(*)
+              SELECT count(*)
               FROM pg_class c
               JOIN pg_namespace n ON n.oid = c.relnamespace
               WHERE n.nspname = 'public'
-              AND c.relkind IN ('r', 'p')
+              AND c.relkind = 'r'
               AND c.relrowsecurity
           )),
           ('buckets', 2, (
-              SELECT COUNT(*) FROM storage.buckets
+              SELECT count(*)
+              FROM storage.buckets
+          )),
+          ('application_functions', 34, (
+              SELECT count(*)
+              FROM pg_proc p
+              JOIN pg_namespace n ON n.oid = p.pronamespace
+              WHERE n.nspname = 'public'
+              AND p.prokind = 'f'
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM pg_depend d
+                  WHERE d.classid = 'pg_proc'::regclass
+                  AND d.objid = p.oid
+                  AND d.refclassid = 'pg_extension'::regclass
+                  AND d.deptype = 'e'
+              )
           ));
 
           SELECT *,
@@ -124,21 +129,21 @@ jobs:
                   SELECT 1 FROM inventory
                   WHERE expected <> actual
               ) THEN
-                  RAISE EXCEPTION
-                      'Database inventory mismatch';
+                  RAISE EXCEPTION 'Database inventory mismatch';
               END IF;
 
-              RAISE NOTICE
-                  'All database inventory checks passed';
+              RAISE NOTICE 'All database inventory checks passed';
           END;
           $$;
-
           SQL
-            - name: Export reconstructed column definitions
+
+      - name: Export reconstructed column definitions
+        shell: bash
         run: |
           docker exec -i "$(docker ps --filter 'name=^supabase_db_' --format '{{.Names}}' | head -n 1)" \
             psql -U postgres -d postgres -X -A -t -v ON_ERROR_STOP=1 \
             > /tmp/reconstructed-columns.json <<'SQL'
+
           SELECT jsonb_agg(
               to_jsonb(c)
               ORDER BY table_name, ordinal_position
@@ -165,15 +170,22 @@ jobs:
           SQL
 
       - name: Compare column definitions
+        shell: bash
         run: |
           python3 - <<'PY'
           import json
           import sys
 
-          with open("supabase/schema-reference/live-columns.json", encoding="utf-8-sig") as f:
+          with open(
+              "supabase/schema-reference/live-columns.json",
+              encoding="utf-8-sig"
+          ) as f:
               expected = json.load(f)[0]["column_definitions"]
 
-          with open("/tmp/reconstructed-columns.json", encoding="utf-8") as f:
+          with open(
+              "/tmp/reconstructed-columns.json",
+              encoding="utf-8"
+          ) as f:
               actual = json.load(f)
 
           def index(rows):
@@ -214,8 +226,10 @@ jobs:
 
           print("PASS: All 141 column definitions match")
           PY
+
       - name: Stop isolated environment
         if: always()
+        shell: bash
         run: |
           if command -v supabase >/dev/null 2>&1; then
             supabase stop --no-backup
