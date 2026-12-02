@@ -134,7 +134,86 @@ jobs:
           $$;
 
           SQL
+            - name: Export reconstructed column definitions
+        run: |
+          docker exec -i "$(docker ps --filter 'name=^supabase_db_' --format '{{.Names}}' | head -n 1)" \
+            psql -U postgres -d postgres -X -A -t -v ON_ERROR_STOP=1 \
+            > /tmp/reconstructed-columns.json <<'SQL'
+          SELECT jsonb_agg(
+              to_jsonb(c)
+              ORDER BY table_name, ordinal_position
+          )
+          FROM (
+              SELECT
+                  table_name,
+                  column_name,
+                  ordinal_position,
+                  data_type,
+                  udt_name,
+                  is_nullable,
+                  column_default,
+                  character_maximum_length,
+                  numeric_precision,
+                  numeric_scale,
+                  is_identity,
+                  identity_generation,
+                  is_generated,
+                  generation_expression
+              FROM information_schema.columns
+              WHERE table_schema = 'public'
+          ) c;
+          SQL
 
+      - name: Compare column definitions
+        run: |
+          python3 - <<'PY'
+          import json
+          import sys
+
+          with open("supabase/schema-reference/live-columns.json", encoding="utf-8-sig") as f:
+              expected = json.load(f)[0]["column_definitions"]
+
+          with open("/tmp/reconstructed-columns.json", encoding="utf-8") as f:
+              actual = json.load(f)
+
+          def index(rows):
+              return {
+                  (r["table_name"], r["column_name"]): r
+                  for r in rows
+              }
+
+          expected_map = index(expected)
+          actual_map = index(actual)
+
+          differences = 0
+
+          for key in sorted(expected_map.keys() | actual_map.keys()):
+              if key not in actual_map:
+                  print("MISSING:", key)
+                  differences += 1
+              elif key not in expected_map:
+                  print("UNEXPECTED:", key)
+                  differences += 1
+              elif expected_map[key] != actual_map[key]:
+                  differences += 1
+                  print("DIFFERENCE:", key)
+
+                  for field in expected_map[key]:
+                      e = expected_map[key][field]
+                      a = actual_map[key].get(field)
+
+                      if e != a:
+                          print(f"  {field}: expected={e!r}, actual={a!r}")
+
+          print("Expected columns:", len(expected))
+          print("Actual columns:", len(actual))
+          print("Column differences:", differences)
+
+          if differences or len(expected) != 141 or len(actual) != 141:
+              sys.exit(1)
+
+          print("PASS: All 141 column definitions match")
+          PY
       - name: Stop isolated environment
         if: always()
         run: |
