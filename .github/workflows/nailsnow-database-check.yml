@@ -1,3 +1,4 @@
+
 name: NailsNow Database Check
 
 on:
@@ -16,9 +17,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Supabase CLI
-
         uses: supabase/setup-cli@v1
-
         with:
           version: 3.4.0
 
@@ -32,8 +31,113 @@ jobs:
         run: supabase db reset --local --no-seed
 
       - name: Validate database
-        run: supabase db lint --local --level warning --fail-on error
+        run: supabase db lint --local --level warning --fail-on warning
+
+      - name: Compare database inventory
+        shell: bash
+        run: |
+          docker exec -i "$(docker ps --filter 'name=^supabase_db_' --format '{{.Names}}' | head -n 1)" \
+            psql -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+
+          CREATE TEMP TABLE inventory (
+              component text,
+              expected bigint,
+              actual bigint
+          );
+
+          INSERT INTO inventory
+          VALUES
+          ('tables', 14, (
+              SELECT COUNT(*) FROM pg_tables
+              WHERE schemaname = 'public'
+          )),
+          ('columns', 141, (
+              SELECT COUNT(*)
+              FROM information_schema.columns
+              WHERE table_schema = 'public'
+          )),
+          ('constraints', 77, (
+              SELECT COUNT(*)
+              FROM pg_constraint c
+              JOIN pg_class t ON t.oid = c.conrelid
+              JOIN pg_namespace n ON n.oid = t.relnamespace
+              WHERE n.nspname = 'public'
+              AND t.relkind IN ('r', 'p')
+          )),
+          ('indexes', 29, (
+              SELECT COUNT(*) FROM pg_indexes
+              WHERE schemaname = 'public'
+          )),
+          ('public_policies', 32, (
+              SELECT COUNT(*) FROM pg_policies
+              WHERE schemaname = 'public'
+          )),
+          ('storage_policies', 7, (
+              SELECT COUNT(*) FROM pg_policies
+              WHERE schemaname = 'storage'
+              AND tablename = 'objects'
+          )),
+          ('application_functions', 34, (
+              SELECT COUNT(*)
+              FROM pg_proc p
+              JOIN pg_namespace n ON n.oid = p.pronamespace
+              WHERE n.nspname = 'public'
+              AND p.prokind = 'f'
+              AND NOT EXISTS (
+                  SELECT 1 FROM pg_depend d
+                  WHERE d.classid = 'pg_proc'::regclass
+                  AND d.objid = p.oid
+                  AND d.deptype = 'e'
+              )
+          )),
+          ('triggers', 11, (
+              SELECT COUNT(*)
+              FROM pg_trigger t
+              JOIN pg_class c ON c.oid = t.tgrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname = 'public'
+              AND NOT t.tgisinternal
+          )),
+          ('rls_enabled_tables', 14, (
+              SELECT COUNT(*)
+              FROM pg_class c
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname = 'public'
+              AND c.relkind IN ('r', 'p')
+              AND c.relrowsecurity
+          )),
+          ('buckets', 2, (
+              SELECT COUNT(*) FROM storage.buckets
+          ));
+
+          SELECT *,
+              CASE
+                  WHEN expected = actual THEN 'PASS'
+                  ELSE 'FAIL'
+              END AS status
+          FROM inventory
+          ORDER BY component;
+
+          DO $$
+          BEGIN
+              IF EXISTS (
+                  SELECT 1 FROM inventory
+                  WHERE expected <> actual
+              ) THEN
+                  RAISE EXCEPTION
+                      'Database inventory mismatch';
+              END IF;
+
+              RAISE NOTICE
+                  'All database inventory checks passed';
+          END;
+          $$;
+
+          SQL
 
       - name: Stop isolated environment
         if: always()
-        run: supabase stop --no-backup
+        run: |
+          if command -v supabase >/dev/null 2>&1; then
+            supabase stop --no-backup
+          fi
