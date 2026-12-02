@@ -23,7 +23,7 @@ CREATE TABLE public.profiles (
     years_experience smallint,
     available_now boolean DEFAULT false,
     starting_price numeric,
-    rating numeric DEFAULT 0,
+    rating numeric DEFAULT '0'::numeric,
     distance numeric,
 
     CONSTRAINT profiles_pkey
