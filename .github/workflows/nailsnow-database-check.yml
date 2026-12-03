@@ -227,6 +227,89 @@ jobs:
           print("PASS: All 141 column definitions match")
           PY
 
+      - name: Export reconstructed database definitions
+        shell: bash
+        run: |
+          docker exec -i "$(docker ps --filter 'name=^supabase_db_' --format '{{.Names}}' | head -n 1)" \
+            psql -U postgres -d postgres -X -A -t -v ON_ERROR_STOP=1 \
+            > /tmp/reconstructed-definitions.json <<'SQL'
+          WITH definitions AS (
+           SELECT 'constraint' AS component, t.relname || '.' || c.conname AS object_name,
+           jsonb_build_object('definition', pg_get_constraintdef(c.oid), 'validated', c.convalidated, 'deferrable', c.condeferrable, 'deferred', c.condeferred) AS details
+           FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace WHERE n.nspname='public'
+           UNION ALL
+           SELECT 'index', tablename || '.' || indexname, jsonb_build_object('definition', indexdef) FROM pg_indexes WHERE schemaname='public'
+           UNION ALL
+           SELECT 'trigger', c.relname || '.' || t.tgname, jsonb_build_object('definition', pg_get_triggerdef(t.oid), 'enabled', t.tgenabled)
+           FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND NOT t.tgisinternal
+           UNION ALL
+           SELECT 'policy', schemaname || '.' || tablename || '.' || policyname, jsonb_build_object('permissive', permissive, 'roles', roles, 'command', cmd, 'using', qual, 'with_check', with_check)
+           FROM pg_policies WHERE schemaname='public' OR (schemaname='storage' AND tablename='objects')
+           UNION ALL
+           SELECT 'function', p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')', jsonb_build_object('definition', pg_get_functiondef(p.oid), 'security_definer', p.prosecdef, 'volatility', p.provolatile, 'configuration', p.proconfig, 'owner', pg_get_userbyid(p.proowner))
+           FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.prokind='f' AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid='pg_proc'::regclass AND d.objid=p.oid AND d.refclassid='pg_extension'::regclass AND d.deptype='e')
+           UNION ALL
+           SELECT 'bucket', id, jsonb_build_object('name', name, 'public', public, 'file_size_limit', file_size_limit, 'allowed_mime_types', allowed_mime_types) FROM storage.buckets
+          ), grouped AS (
+           SELECT component, count(*) AS total, jsonb_agg(jsonb_build_object('object_name',object_name,'details',details) ORDER BY object_name) AS definitions FROM definitions GROUP BY component
+          )
+          SELECT jsonb_agg(to_jsonb(grouped) ORDER BY component) FROM grouped;
+          SQL
+
+      - name: Compare database definitions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          counts = {"bucket": 2, "constraint": 77, "function": 34, "index": 29, "policy": 39, "trigger": 11}
+          def load(path):
+              groups = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+              result = {}
+              observed = {}
+              for group in groups:
+                  component = group["component"]
+                  rows = group["definitions"]
+                  if component in observed or group["total"] != len(rows):
+                      raise ValueError(f"Invalid group: {component}")
+                  observed[component] = len(rows)
+                  for row in rows:
+                      key = (component, row["object_name"])
+                      if key in result:
+                          raise ValueError(f"Duplicate object: {key}")
+                      result[key] = row["details"]
+              if observed != counts:
+                  raise ValueError(f"Unexpected counts: {observed}")
+              return result
+
+          expected = load("supabase/schema-reference/live-definitions.json")
+          actual = load("/tmp/reconstructed-definitions.json")
+          differences = []
+          for key in sorted(expected.keys() | actual.keys()):
+              if key not in actual or key not in expected or expected[key] != actual[key]:
+                  status = "missing" if key not in actual else "unexpected" if key not in expected else "different"
+                  differences.append({"component": key[0], "object_name": key[1], "status": status, "expected": expected.get(key), "actual": actual.get(key)})
+                  print(status.upper(), *key)
+          report = {"expected": len(expected), "actual": len(actual), "difference_count": len(differences), "differences": differences}
+          Path("/tmp/definition-differences.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+          print("Definition differences:", len(differences))
+          sys.exit(1 if differences else 0)
+          PY
+
+      - name: Upload database reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nailsnow-database-reports
+          path: |
+            /tmp/reconstructed-columns.json
+            /tmp/reconstructed-definitions.json
+            /tmp/definition-differences.json
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Stop isolated environment
         if: always()
         shell: bash

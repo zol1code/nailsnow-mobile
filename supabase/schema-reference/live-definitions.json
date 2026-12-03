@@ -1,0 +1,1876 @@
+[
+  {
+    "component": "bucket",
+    "total": 2,
+    "definitions": [
+      {
+        "details": {
+          "name": "avatars",
+          "public": true,
+          "file_size_limit": null,
+          "allowed_mime_types": null
+        },
+        "object_name": "avatars"
+      },
+      {
+        "details": {
+          "name": "designer-portfolios",
+          "public": true,
+          "file_size_limit": null,
+          "allowed_mime_types": null
+        },
+        "object_name": "designer-portfolios"
+      }
+    ]
+  },
+  {
+    "component": "constraint",
+    "total": 77,
+    "definitions": [
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE"
+        },
+        "object_name": "appointment_completion_requests.appointment_completion_requests_appointment_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (appointment_id)"
+        },
+        "object_name": "appointment_completion_requests.appointment_completion_requests_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((((customer_confirmed_at IS NULL) AND (disputed_at IS NULL) AND (dispute_reason IS NULL)) OR ((customer_confirmed_at IS NOT NULL) AND (disputed_at IS NULL) AND (dispute_reason IS NULL)) OR ((customer_confirmed_at IS NULL) AND (disputed_at IS NOT NULL) AND (dispute_reason IS NOT NULL) AND ((char_length(btrim(dispute_reason)) >= 10) AND (char_length(btrim(dispute_reason)) <= 2000)))))"
+        },
+        "object_name": "appointment_completion_requests.completion_response_consistent"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((amount_total_cents > 0))"
+        },
+        "object_name": "appointment_payments.appointment_payments_amount_total_cents_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE RESTRICT"
+        },
+        "object_name": "appointment_payments.appointment_payments_appointment_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((cancellation_target_status = ANY (ARRAY['cancelled'::text, 'declined'::text])))"
+        },
+        "object_name": "appointment_payments.appointment_payments_cancellation_target_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((currency = 'eur'::text))"
+        },
+        "object_name": "appointment_payments.appointment_payments_currency_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (customer_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+        },
+        "object_name": "appointment_payments.appointment_payments_customer_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (designer_id) REFERENCES auth.users(id) ON DELETE RESTRICT"
+        },
+        "object_name": "appointment_payments.appointment_payments_designer_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((platform_fee_cents <= amount_total_cents))"
+        },
+        "object_name": "appointment_payments.appointment_payments_fee_limit"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((livemode = false))"
+        },
+        "object_name": "appointment_payments.appointment_payments_livemode_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "UNIQUE (appointment_id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_one_per_appointment"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((payment_status = ANY (ARRAY['pending'::text, 'processing'::text, 'paid'::text, 'failed'::text, 'cancelled'::text, 'expired'::text, 'refund_pending'::text, 'partially_refunded'::text, 'refunded'::text])))"
+        },
+        "object_name": "appointment_payments.appointment_payments_payment_status_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((platform_fee_cents >= 0))"
+        },
+        "object_name": "appointment_payments.appointment_payments_platform_fee_cents_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((refund_amount_cents >= 0) AND (refund_amount_cents <= amount_total_cents)))"
+        },
+        "object_name": "appointment_payments.appointment_payments_refund_amount_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((refund_status = ANY (ARRAY['pending'::text, 'requires_action'::text, 'succeeded'::text, 'failed'::text, 'cancelled'::text])))"
+        },
+        "object_name": "appointment_payments.appointment_payments_refund_status_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "UNIQUE (stripe_checkout_session_id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_stripe_checkout_session_id_key"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "UNIQUE (stripe_payment_intent_id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_stripe_payment_intent_id_key"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "UNIQUE (stripe_transfer_id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_stripe_transfer_id_key"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((transfer_status = ANY (ARRAY['not_started'::text, 'pending'::text, 'transferred'::text, 'reversed'::text])))"
+        },
+        "object_name": "appointment_payments.appointment_payments_transfer_status_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((char_length(access_instructions) <= 2000))"
+        },
+        "object_name": "appointment_private_addresses.appointment_private_addresses_access_instructions_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((char_length(btrim(address_line_1)) >= 1) AND (char_length(btrim(address_line_1)) <= 200)))"
+        },
+        "object_name": "appointment_private_addresses.appointment_private_addresses_address_line_1_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((char_length(address_line_2) <= 200))"
+        },
+        "object_name": "appointment_private_addresses.appointment_private_addresses_address_line_2_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE"
+        },
+        "object_name": "appointment_private_addresses.appointment_private_addresses_appointment_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((char_length(btrim(city)) >= 1) AND (char_length(btrim(city)) <= 100)))"
+        },
+        "object_name": "appointment_private_addresses.appointment_private_addresses_city_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((char_length(county) <= 100))"
+        },
+        "object_name": "appointment_private_addresses.appointment_private_addresses_county_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((char_length(eircode) <= 10))"
+        },
+        "object_name": "appointment_private_addresses.appointment_private_addresses_eircode_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (appointment_id)"
+        },
+        "object_name": "appointment_private_addresses.appointment_private_addresses_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (shared_by) REFERENCES auth.users(id)"
+        },
+        "object_name": "appointment_private_addresses.appointment_private_addresses_shared_by_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE"
+        },
+        "object_name": "appointment_reschedule_requests.appointment_reschedule_requests_appointment_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        },
+        "object_name": "appointment_reschedule_requests.appointment_reschedule_requests_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (requested_by) REFERENCES auth.users(id)"
+        },
+        "object_name": "appointment_reschedule_requests.appointment_reschedule_requests_requested_by_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((status = ANY (ARRAY['pending'::text, 'accepted'::text, 'declined'::text, 'withdrawn'::text, 'expired'::text])))"
+        },
+        "object_name": "appointment_reschedule_requests.appointment_reschedule_requests_status_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((proposed_date <> original_date) OR (proposed_time <> original_time)))"
+        },
+        "object_name": "appointment_reschedule_requests.reschedule_requires_different_time"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((((status = 'pending'::text) AND (responded_at IS NULL)) OR ((status <> 'pending'::text) AND (responded_at IS NOT NULL))))"
+        },
+        "object_name": "appointment_reschedule_requests.reschedule_response_consistent"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((failed_attempts >= 0))"
+        },
+        "object_name": "appointment_start_verifications.appointment_start_attempts_valid"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((start_code ~ '^[0-9A-F]{8}$'::text))"
+        },
+        "object_name": "appointment_start_verifications.appointment_start_code_format"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE"
+        },
+        "object_name": "appointment_start_verifications.appointment_start_verifications_appointment_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (appointment_id)"
+        },
+        "object_name": "appointment_start_verifications.appointment_start_verifications_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((status <> ALL (ARRAY['pending'::text, 'confirmed'::text, 'in_progress'::text])) OR ((designer_id IS NOT NULL) AND (appointment_date IS NOT NULL) AND (appointment_time IS NOT NULL) AND (duration_minutes IS NOT NULL) AND (duration_minutes > 0))))"
+        },
+        "object_name": "appointments.appointments_active_schedule_valid"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (customer_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        "object_name": "appointments.appointments_customer_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (designer_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        "object_name": "appointments.appointments_designer_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "EXCLUDE USING gist (designer_id WITH =, tsrange((appointment_date + appointment_time), ((appointment_date + appointment_time) + make_interval(mins => duration_minutes)), '[)'::text) WITH &&) WHERE ((status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'in_progress'::text])))"
+        },
+        "object_name": "appointments.appointments_no_overlap"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        },
+        "object_name": "appointments.appointments_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (service_id) REFERENCES designer_services(id) ON DELETE RESTRICT"
+        },
+        "object_name": "appointments.appointments_service_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'declined'::text, 'in_progress'::text, 'completed'::text, 'cancelled'::text, 'disputed'::text])))"
+        },
+        "object_name": "appointments.appointments_status_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE"
+        },
+        "object_name": "chat_messages.chat_messages_appointment_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((length(btrim(body)) >= 1) AND (length(btrim(body)) <= 2000)))"
+        },
+        "object_name": "chat_messages.chat_messages_body_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        },
+        "object_name": "chat_messages.chat_messages_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (sender_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        "object_name": "chat_messages.chat_messages_sender_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((day_of_week >= 0) AND (day_of_week <= 6)))"
+        },
+        "object_name": "designer_availability.designer_availability_day_of_week_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (designer_id) REFERENCES profiles(id) ON DELETE CASCADE"
+        },
+        "object_name": "designer_availability.designer_availability_designer_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (designer_id, day_of_week)"
+        },
+        "object_name": "designer_availability.designer_availability_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((start_time < end_time))"
+        },
+        "object_name": "designer_availability.designer_availability_valid_hours"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((char_length(access_instructions) <= 2000))"
+        },
+        "object_name": "designer_private_addresses.designer_private_addresses_access_instructions_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((char_length(btrim(address_line_1)) >= 1) AND (char_length(btrim(address_line_1)) <= 200)))"
+        },
+        "object_name": "designer_private_addresses.designer_private_addresses_address_line_1_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((char_length(address_line_2) <= 200))"
+        },
+        "object_name": "designer_private_addresses.designer_private_addresses_address_line_2_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK (((char_length(btrim(city)) >= 1) AND (char_length(btrim(city)) <= 100)))"
+        },
+        "object_name": "designer_private_addresses.designer_private_addresses_city_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((char_length(county) <= 100))"
+        },
+        "object_name": "designer_private_addresses.designer_private_addresses_county_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (designer_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        "object_name": "designer_private_addresses.designer_private_addresses_designer_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((char_length(eircode) <= 10))"
+        },
+        "object_name": "designer_private_addresses.designer_private_addresses_eircode_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (designer_id)"
+        },
+        "object_name": "designer_private_addresses.designer_private_addresses_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (designer_id) REFERENCES profiles(id) ON DELETE CASCADE"
+        },
+        "object_name": "designer_services.designer_services_designer_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        },
+        "object_name": "designer_services.designer_services_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (designer_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        "object_name": "designer_stripe_accounts.designer_stripe_accounts_designer_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (designer_id, livemode)"
+        },
+        "object_name": "designer_stripe_accounts.designer_stripe_accounts_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((stripe_account_id ~~ 'acct_%'::text))"
+        },
+        "object_name": "designer_stripe_accounts.designer_stripe_accounts_stripe_account_id_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "UNIQUE (stripe_account_id)"
+        },
+        "object_name": "designer_stripe_accounts.designer_stripe_accounts_stripe_account_id_key"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((transfers_status = ANY (ARRAY['inactive'::text, 'pending'::text, 'active'::text])))"
+        },
+        "object_name": "designer_stripe_accounts.designer_stripe_accounts_transfers_status_check"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (designer_id) REFERENCES profiles(id)"
+        },
+        "object_name": "portfolio_photos.portfolio_photos_designer_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        },
+        "object_name": "portfolio_photos.portfolio_photos_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (user_id)"
+        },
+        "object_name": "profile_private_details.profile_private_details_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+        },
+        "object_name": "profile_private_details.profile_private_details_user_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        "object_name": "profiles.profiles_id_fkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        },
+        "object_name": "profiles.profiles_pkey"
+      },
+      {
+        "details": {
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "CHECK ((user_type = ANY (ARRAY['customer'::text, 'designer'::text])))"
+        },
+        "object_name": "profiles.profiles_user_type_check"
+      }
+    ]
+  },
+  {
+    "component": "function",
+    "total": 34,
+    "definitions": [
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.cancel_unstarted_checkout(p_appointment_id uuid)\n RETURNS boolean\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_appointment public.appointments%ROWTYPE;\r\n    v_payment public.appointment_payments%ROWTYPE;\r\nBEGIN\r\n    SELECT *\r\n    INTO STRICT v_appointment\r\n    FROM public.appointments\r\n    WHERE id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    SELECT *\r\n    INTO STRICT v_payment\r\n    FROM public.appointment_payments\r\n    WHERE appointment_id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    IF v_payment.livemode IS DISTINCT FROM false THEN\r\n        RAISE EXCEPTION 'LIVE_PAYMENTS_DISABLED';\r\n    END IF;\r\n\r\n    IF v_payment.cancellation_requested_at IS NULL\r\n       OR v_payment.cancellation_target_status IS NULL\r\n       OR v_appointment.status <> 'pending'\r\n       OR v_appointment.payment_status <> 'unpaid'\r\n       OR v_payment.payment_status <> 'pending' THEN\r\n        RETURN false;\r\n    END IF;\r\n\r\n    IF v_payment.stripe_checkout_session_id IS NOT NULL\r\n       OR v_payment.stripe_payment_intent_id IS NOT NULL\r\n       OR v_payment.checkout_creation_started_at IS NOT NULL\r\n       OR v_payment.checkout_request IS NOT NULL\r\n       OR v_payment.stripe_idempotency_key IS NOT NULL THEN\r\n        RETURN false;\r\n    END IF;\r\n\r\n    UPDATE public.appointment_payments\r\n    SET payment_status = 'cancelled',\r\n        updated_at = now()\r\n    WHERE id = v_payment.id;\r\n\r\n    UPDATE public.appointments\r\n    SET status = v_payment.cancellation_target_status\r\n    WHERE id = p_appointment_id;\r\n\r\n    RETURN true;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "cancel_unstarted_checkout(p_appointment_id uuid)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.claim_payment_reconciliation(p_limit integer DEFAULT 10)\n RETURNS SETOF appointment_payments\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n\r\n    IF p_limit IS NULL\r\n       OR p_limit < 1\r\n       OR p_limit > 50 THEN\r\n        RAISE EXCEPTION 'INVALID_BATCH_LIMIT';\r\n    END IF;\r\n\r\n    RETURN QUERY\r\n\r\n    WITH candidates AS (\r\n        SELECT p.id\r\n        FROM public.appointment_payments p\r\n        WHERE p.livemode = false\r\n\r\n          AND p.payment_status IN (\r\n              'pending',\r\n              'processing',\r\n              'refund_pending'\r\n          )\r\n\r\n          AND p.reconciliation_required = false\r\n\r\n          AND (\r\n              p.next_reconciliation_at IS NULL\r\n              OR p.next_reconciliation_at <= now()\r\n          )\r\n\r\n          AND (\r\n              p.reconciliation_locked_until IS NULL\r\n              OR p.reconciliation_locked_until <= now()\r\n          )\r\n\r\n          AND (\r\n              p.cancellation_requested_at IS NOT NULL\r\n              OR p.payment_status = 'refund_pending'\r\n              OR p.updated_at <= now() - interval '5 minutes'\r\n          )\r\n\r\n        ORDER BY\r\n            p.next_reconciliation_at NULLS FIRST,\r\n            p.updated_at,\r\n            p.id\r\n\r\n        LIMIT p_limit\r\n\r\n        FOR UPDATE SKIP LOCKED\r\n    )\r\n\r\n    UPDATE public.appointment_payments p\r\n\r\n    SET reconciliation_attempts =\r\n            p.reconciliation_attempts + 1,\r\n\r\n        last_reconciliation_at = now(),\r\n\r\n        reconciliation_locked_until =\r\n            now() + interval '5 minutes',\r\n\r\n        reconciliation_lock_token =\r\n            gen_random_uuid()\r\n\r\n    FROM candidates c\r\n\r\n    WHERE p.id = c.id\r\n\r\n    RETURNING p.*;\r\n\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "claim_payment_reconciliation(p_limit integer)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.complete_booking_refund(p_appointment_id uuid, p_refund_id text, p_payment_intent_id text, p_amount_cents bigint, p_refund_status text)\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_appointment public.appointments%ROWTYPE;\r\n    v_payment public.appointment_payments%ROWTYPE;\r\n    v_target_status text;\r\nBEGIN\r\n    SELECT *\r\n    INTO STRICT v_appointment\r\n    FROM public.appointments\r\n    WHERE id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    SELECT *\r\n    INTO STRICT v_payment\r\n    FROM public.appointment_payments\r\n    WHERE appointment_id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    IF v_payment.livemode IS DISTINCT FROM false THEN\r\n        RAISE EXCEPTION 'LIVE_PAYMENTS_DISABLED';\r\n    END IF;\r\n\r\n    IF p_refund_id IS NULL\r\n       OR left(p_refund_id, 3) <> 're_'\r\n       OR p_payment_intent_id IS NULL\r\n       OR p_payment_intent_id\r\n           IS DISTINCT FROM v_payment.stripe_payment_intent_id\r\n       OR p_amount_cents IS NULL\r\n       OR p_amount_cents\r\n           IS DISTINCT FROM v_payment.refund_amount_cents\r\n       OR p_amount_cents\r\n           IS DISTINCT FROM v_payment.amount_total_cents\r\n       OR v_payment.refund_requested_at IS NULL THEN\r\n        RAISE EXCEPTION 'INVALID_REFUND';\r\n    END IF;\r\n\r\n    IF v_payment.stripe_refund_id IS NOT NULL\r\n       AND v_payment.stripe_refund_id\r\n           IS DISTINCT FROM p_refund_id THEN\r\n        RAISE EXCEPTION 'REFUND_CONFLICT';\r\n    END IF;\r\n\r\n    IF v_payment.payment_status = 'refunded' THEN\r\n        RETURN;\r\n    END IF;\r\n\r\n    IF v_payment.payment_status\r\n        IS DISTINCT FROM 'refund_pending' THEN\r\n        RAISE EXCEPTION 'INVALID_REFUND_STATE';\r\n    END IF;\r\n\r\n    IF p_refund_status = 'canceled' THEN\r\n            p_refund_status := 'cancelled';\r\n        END IF;\r\n\r\n        IF p_refund_status IS NULL\r\n       OR p_refund_status NOT IN (\r\n           'pending',\r\n           'requires_action',\r\n           'succeeded',\r\n           'failed',\r\n           'cancelled'\r\n       ) THEN\r\n        RAISE EXCEPTION 'INVALID_REFUND_STATUS';\r\n    END IF;\r\n\r\n    IF v_payment.refund_status IN ('failed', 'cancelled')\r\n       AND p_refund_status <> 'succeeded' THEN\r\n        RETURN;\r\n    END IF;\r\n\r\n    UPDATE public.appointment_payments\r\n    SET stripe_refund_id = p_refund_id,\r\n        refund_status = p_refund_status,\r\n        updated_at = now()\r\n    WHERE id = v_payment.id;\r\n\r\n    IF p_refund_status = 'succeeded' THEN\r\n\r\n        v_target_status := COALESCE(\r\n            v_payment.cancellation_target_status,\r\n            CASE\r\n                WHEN v_appointment.status = 'declined'\r\n                THEN 'declined'\r\n                ELSE 'cancelled'\r\n            END\r\n        );\r\n\r\n        UPDATE public.appointment_payments\r\n        SET payment_status = 'refunded',\r\n            refunded_at = now(),\r\n            updated_at = now()\r\n        WHERE id = v_payment.id;\r\n\r\n        UPDATE public.appointments\r\n        SET payment_status = 'refunded',\r\n            status = v_target_status\r\n        WHERE id = p_appointment_id;\r\n\r\n    END IF;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "complete_booking_refund(p_appointment_id uuid, p_refund_id text, p_payment_intent_id text, p_amount_cents bigint, p_refund_status text)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.confirm_booking_payment(p_session_id text, p_payment_intent_id text)\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_payment public.appointment_payments%ROWTYPE;\r\n    v_appointment public.appointments%ROWTYPE;\r\n    v_appointment_id uuid;\r\n    v_paid_at timestamptz;\r\n    v_payment_status text;\r\nBEGIN\r\n    IF p_session_id IS NULL\r\n       OR p_payment_intent_id IS NULL\r\n       OR left(p_session_id, 8) <> 'cs_test_'\r\n       OR left(p_payment_intent_id, 3) <> 'pi_' THEN\r\n        RAISE EXCEPTION 'INVALID_PAYMENT';\r\n    END IF;\r\n\r\n    SELECT appointment_id\r\n    INTO STRICT v_appointment_id\r\n    FROM public.appointment_payments\r\n    WHERE stripe_checkout_session_id = p_session_id;\r\n\r\n    SELECT *\r\n    INTO STRICT v_appointment\r\n    FROM public.appointments\r\n    WHERE id = v_appointment_id\r\n    FOR UPDATE;\r\n\r\n    SELECT *\r\n    INTO STRICT v_payment\r\n    FROM public.appointment_payments\r\n    WHERE stripe_checkout_session_id = p_session_id\r\n      AND appointment_id = v_appointment.id\r\n    FOR UPDATE;\r\n\r\n    IF v_payment.livemode IS DISTINCT FROM false THEN\r\n        RAISE EXCEPTION 'LIVE_PAYMENTS_DISABLED';\r\n    END IF;\r\n\r\n    IF v_appointment.customer_id\r\n           IS DISTINCT FROM v_payment.customer_id\r\n       OR v_appointment.designer_id\r\n           IS DISTINCT FROM v_payment.designer_id\r\n       OR v_appointment.price * 100\r\n           IS DISTINCT FROM v_payment.amount_total_cents\r\n       OR v_appointment.currency\r\n           IS DISTINCT FROM v_payment.currency THEN\r\n        RAISE EXCEPTION 'PAYMENT_DETAILS_MISMATCH';\r\n    END IF;\r\n\r\n    IF v_payment.payment_status IN (\r\n        'paid',\r\n        'refund_pending',\r\n        'partially_refunded',\r\n        'refunded'\r\n    ) THEN\r\n        IF v_payment.stripe_payment_intent_id\r\n            = p_payment_intent_id THEN\r\n            RETURN;\r\n        END IF;\r\n\r\n        RAISE EXCEPTION 'PAYMENT_CONFLICT';\r\n    END IF;\r\n\r\n    IF v_payment.payment_status NOT IN (\r\n        'pending',\r\n        'processing',\r\n        'cancelled',\r\n        'expired',\r\n        'failed'\r\n    ) THEN\r\n        RAISE EXCEPTION 'INVALID_PAYMENT_STATE';\r\n    END IF;\r\n\r\n    IF v_appointment.payment_status\r\n        IS DISTINCT FROM 'unpaid' THEN\r\n        RAISE EXCEPTION 'INVALID_APPOINTMENT_PAYMENT_STATE';\r\n    END IF;\r\n\r\n    IF v_appointment.status IN (\r\n        'cancelled',\r\n        'declined'\r\n    ) THEN\r\n        v_payment_status := 'refund_pending';\r\n\r\n    ELSIF v_appointment.status = 'pending' THEN\r\n\r\n        IF v_payment.cancellation_requested_at\r\n            IS NOT NULL THEN\r\n            v_payment_status := 'refund_pending';\r\n        ELSE\r\n            v_payment_status := 'paid';\r\n        END IF;\r\n\r\n    ELSE\r\n        RAISE EXCEPTION 'INVALID_APPOINTMENT_STATE';\r\n    END IF;\r\n\r\n    v_paid_at := now();\r\n\r\n    UPDATE public.appointment_payments\r\n    SET payment_status = v_payment_status,\r\n        stripe_payment_intent_id = p_payment_intent_id,\r\n        paid_at = v_paid_at,\r\n        updated_at = v_paid_at\r\n    WHERE id = v_payment.id;\r\n\r\n    UPDATE public.appointments\r\n    SET payment_status = v_payment_status,\r\n        stripe_payment_intent_id = p_payment_intent_id,\r\n        paid_at = v_paid_at\r\n    WHERE id = v_appointment.id;\r\n\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "confirm_booking_payment(p_session_id text, p_payment_intent_id text)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.expire_booking_payment(p_session_id text)\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_appointment_id uuid;\r\n    v_appointment public.appointments%ROWTYPE;\r\n    v_payment public.appointment_payments%ROWTYPE;\r\n    v_target_status text;\r\nBEGIN\r\n    IF p_session_id IS NULL\r\n       OR left(p_session_id, 8) <> 'cs_test_' THEN\r\n        RAISE EXCEPTION 'INVALID_TEST_SESSION';\r\n    END IF;\r\n\r\n    SELECT appointment_id\r\n    INTO STRICT v_appointment_id\r\n    FROM public.appointment_payments\r\n    WHERE stripe_checkout_session_id = p_session_id;\r\n\r\n    SELECT *\r\n    INTO STRICT v_appointment\r\n    FROM public.appointments\r\n    WHERE id = v_appointment_id\r\n    FOR UPDATE;\r\n\r\n    SELECT *\r\n    INTO STRICT v_payment\r\n    FROM public.appointment_payments\r\n    WHERE appointment_id = v_appointment_id\r\n    FOR UPDATE;\r\n\r\n    IF v_payment.livemode IS DISTINCT FROM false THEN\r\n        RAISE EXCEPTION 'LIVE_PAYMENTS_DISABLED';\r\n    END IF;\r\n\r\n    IF v_payment.stripe_checkout_session_id\r\n        IS DISTINCT FROM p_session_id THEN\r\n        RAISE EXCEPTION 'SESSION_CONFLICT';\r\n    END IF;\r\n\r\n    IF v_payment.payment_status NOT IN (\r\n        'pending',\r\n        'processing'\r\n    ) THEN\r\n        RETURN;\r\n    END IF;\r\n\r\n    IF v_appointment.payment_status\r\n        IS DISTINCT FROM 'unpaid' THEN\r\n        RAISE EXCEPTION 'PAYMENT_REVIEW_REQUIRED';\r\n    END IF;\r\n\r\n    v_target_status := COALESCE(\r\n        v_payment.cancellation_target_status,\r\n        'cancelled'\r\n    );\r\n\r\n    UPDATE public.appointment_payments\r\n    SET payment_status = 'expired',\r\n        updated_at = now()\r\n    WHERE id = v_payment.id;\r\n\r\n    UPDATE public.appointments\r\n    SET status = v_target_status\r\n    WHERE id = v_appointment_id\r\n      AND status = 'pending';\r\n\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "expire_booking_payment(p_session_id text)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.finish_payment_reconciliation(p_payment_id uuid, p_lock_token uuid, p_result text, p_error text DEFAULT NULL::text, p_retry_minutes integer DEFAULT 5)\n RETURNS boolean\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_updated_id uuid;\r\nBEGIN\r\n\r\n    IF p_payment_id IS NULL\r\n       OR p_lock_token IS NULL THEN\r\n        RAISE EXCEPTION 'INVALID_RECONCILIATION_IDENTIFIERS';\r\n    END IF;\r\n\r\n    IF p_result IS NULL OR p_result NOT IN (\r\n        'resolved',\r\n        'retry',\r\n        'manual_review'\r\n    ) THEN\r\n        RAISE EXCEPTION 'INVALID_RECONCILIATION_RESULT';\r\n    END IF;\r\n\r\n    IF p_retry_minutes IS NULL\r\n       OR p_retry_minutes < 1\r\n       OR p_retry_minutes > 1440 THEN\r\n        RAISE EXCEPTION 'INVALID_RETRY_INTERVAL';\r\n    END IF;\r\n\r\n    UPDATE public.appointment_payments\r\n    SET\r\n        reconciliation_locked_until = NULL,\r\n        reconciliation_lock_token = NULL,\r\n        last_reconciliation_at = now(),\r\n\r\n        next_reconciliation_at = CASE\r\n            WHEN p_result = 'retry'\r\n            THEN now() + make_interval(\r\n                mins => p_retry_minutes\r\n            )\r\n            ELSE NULL\r\n        END,\r\n\r\n        reconciliation_required =\r\n            (p_result = 'manual_review'),\r\n\r\n        reconciliation_error = CASE\r\n            WHEN p_result = 'resolved'\r\n            THEN NULL\r\n            ELSE left(p_error, 500)\r\n        END,\r\n\r\n        reconciliation_attempts = CASE\r\n            WHEN p_result = 'resolved'\r\n            THEN 0\r\n\r\n            WHEN p_result = 'retry'\r\n                 AND p_error IS NULL\r\n            THEN 0\r\n\r\n            ELSE reconciliation_attempts\r\n        END\r\n\r\n    WHERE id = p_payment_id\r\n      AND livemode = false\r\n      AND reconciliation_lock_token = p_lock_token\r\n      AND reconciliation_locked_until > now()\r\n\r\n    RETURNING id INTO v_updated_id;\r\n\r\n    RETURN v_updated_id IS NOT NULL;\r\n\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "finish_payment_reconciliation(p_payment_id uuid, p_lock_token uuid, p_result text, p_error text, p_retry_minutes integer)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.get_appointment_start_code(p_appointment_id uuid)\n RETURNS text\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n  booking public.appointments%ROWTYPE;\r\n  code_value text;\r\nBEGIN\r\n  IF auth.uid() IS NULL THEN\r\n    RAISE EXCEPTION 'SIGN_IN_REQUIRED';\r\n  END IF;\r\n\r\n  SELECT *\r\n  INTO booking\r\n  FROM public.appointments\r\n  WHERE id = p_appointment_id\r\n    AND customer_id = auth.uid()\r\n  FOR UPDATE;\r\n\r\n  IF NOT FOUND THEN\r\n    RAISE EXCEPTION 'APPOINTMENT_UNAVAILABLE';\r\n  END IF;\r\n\r\n  IF booking.customer_id = booking.designer_id THEN\r\n    RAISE EXCEPTION 'SELF_BOOKING_NOT_SUPPORTED';\r\n  END IF;\r\n\r\n  IF booking.status <> 'confirmed' THEN\r\n    RAISE EXCEPTION 'APPOINTMENT_NOT_CONFIRMED';\r\n  END IF;\r\n\r\n  -- Creates one code and preserves it on subsequent requests.\r\n  INSERT INTO public.appointment_start_verifications (\r\n    appointment_id\r\n  )\r\n  VALUES (booking.id)\r\n  ON CONFLICT (appointment_id) DO NOTHING;\r\n\r\n  SELECT start_code\r\n  INTO code_value\r\n  FROM public.appointment_start_verifications\r\n  WHERE appointment_id = booking.id\r\n    AND started_at IS NULL;\r\n\r\n  IF code_value IS NULL THEN\r\n    RAISE EXCEPTION 'START_CODE_ALREADY_USED';\r\n  END IF;\r\n\r\n  RETURN code_value;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "get_appointment_start_code(p_appointment_id uuid)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.get_booking_customers()\n RETURNS TABLE(customer_id uuid, customer_name text, customer_avatar_url text)\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\n  select\r\n    p.id,\r\n    p.name::text,\r\n    p.avatar_url::text\r\n  from public.profiles p\r\n  where exists (\r\n    select 1\r\n    from public.appointments a\r\n    where a.customer_id = p.id\r\n      and a.designer_id = (select auth.uid())\r\n  );\r\n$function$\n",
+          "volatility": "s",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "get_booking_customers()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.get_booking_time_slots(p_designer_id uuid, p_service_id bigint, p_date date)\n RETURNS TABLE(slot_time time without time zone, is_available boolean)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n  service_duration integer;\r\nBEGIN\r\n  -- Only signed-in users may check booking availability.\r\n  IF auth.uid() IS NULL THEN\r\n    RAISE EXCEPTION 'Authentication required'\r\n      USING ERRCODE = '42501';\r\n  END IF;\r\n\r\n  -- Uses the real duration of an active service.\r\n  SELECT s.duration_minutes\r\n  INTO service_duration\r\n  FROM public.designer_services AS s\r\n  WHERE s.id = p_service_id\r\n    AND s.designer_id = p_designer_id\r\n    AND s.is_active = true;\r\n\r\n  IF service_duration IS NULL\r\n    OR service_duration <= 0\r\n    OR p_date IS NULL\r\n  THEN\r\n    RAISE EXCEPTION 'BOOKING_SERVICE_UNAVAILABLE'\r\n      USING ERRCODE = 'P1001';\r\n  END IF;\r\n\r\n  RETURN QUERY\r\n  SELECT\r\n    slots.starts_at::time,\r\n    (\r\n      -- Rejects past start times using Ireland's time zone.\r\n      (\r\n        slots.starts_at AT TIME ZONE 'Europe/Dublin'\r\n      ) > statement_timestamp()\r\n\r\n      AND NOT EXISTS (\r\n        SELECT 1\r\n        FROM public.appointments AS appointment\r\n        WHERE appointment.designer_id = p_designer_id\r\n          AND appointment.status IN (\r\n            'pending', 'confirmed', 'in_progress'\r\n          )\r\n          -- Checks the full service interval for overlaps.\r\n          AND tsrange(\r\n            appointment.appointment_date\r\n              + appointment.appointment_time,\r\n            appointment.appointment_date\r\n              + appointment.appointment_time\r\n              + make_interval(\r\n                  mins => appointment.duration_minutes\r\n                ),\r\n            '[)'\r\n          ) && tsrange(\r\n            slots.starts_at,\r\n            slots.starts_at\r\n              + make_interval(mins => service_duration),\r\n            '[)'\r\n          )\r\n      )\r\n    )\r\n  FROM public.designer_availability AS schedule\r\n  CROSS JOIN LATERAL generate_series(\r\n    p_date + schedule.start_time,\r\n    p_date + schedule.end_time\r\n      - make_interval(mins => service_duration),\r\n    interval '30 minutes'\r\n  ) AS slots(starts_at)\r\n  WHERE schedule.designer_id = p_designer_id\r\n    AND schedule.day_of_week =\r\n      EXTRACT(DOW FROM p_date)::smallint\r\n    AND schedule.is_available = true\r\n    AND schedule.start_time < schedule.end_time\r\n  ORDER BY slots.starts_at;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "get_booking_time_slots(p_designer_id uuid, p_service_id bigint, p_date date)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.get_payment_reconciliation_retry(p_attempts integer)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n\r\n    IF p_attempts IS NULL\r\n       OR p_attempts < 1 THEN\r\n        RAISE EXCEPTION 'INVALID_ATTEMPT_COUNT';\r\n    END IF;\r\n\r\n    IF p_attempts >= 10 THEN\r\n\r\n        RETURN jsonb_build_object(\r\n            'result', 'manual_review',\r\n            'retry_minutes', 5\r\n        );\r\n\r\n    END IF;\r\n\r\n    RETURN jsonb_build_object(\r\n        'result', 'retry',\r\n        'retry_minutes',\r\n        CASE\r\n            WHEN p_attempts <= 3 THEN 5\r\n            WHEN p_attempts <= 5 THEN 15\r\n            WHEN p_attempts <= 7 THEN 30\r\n            ELSE 60\r\n        END\r\n    );\r\n\r\nEND;\r\n$function$\n",
+          "volatility": "s",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "get_payment_reconciliation_retry(p_attempts integer)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.get_reschedule_time_slots(p_appointment_id uuid, p_date date)\n RETURNS TABLE(slot_time time without time zone, is_available boolean)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n  booking public.appointments%ROWTYPE;\r\nBEGIN\r\n  IF auth.uid() IS NULL THEN\r\n    RAISE EXCEPTION 'Authentication required'\r\n      USING ERRCODE = '42501';\r\n  END IF;\r\n\r\n  -- Only participants can check rescheduling options.\r\n  SELECT *\r\n  INTO booking\r\n  FROM public.appointments\r\n  WHERE id = p_appointment_id\r\n    AND (\r\n      customer_id = auth.uid()\r\n      OR designer_id = auth.uid()\r\n    );\r\n\r\n  IF NOT FOUND THEN\r\n    RAISE EXCEPTION 'Appointment not found'\r\n      USING ERRCODE = '42501';\r\n  END IF;\r\n\r\n  -- Rescheduling preserves the booked service and duration.\r\n  IF booking.status IS DISTINCT FROM 'confirmed'\r\n    OR booking.duration_minutes IS NULL\r\n    OR booking.duration_minutes <= 0\r\n    OR p_date IS NULL\r\n    OR EXISTS (\r\n      SELECT 1\r\n      FROM public.appointment_start_verifications AS verification\r\n      WHERE verification.appointment_id = booking.id\r\n        AND verification.started_at IS NOT NULL\r\n    )\r\n  THEN\r\n    RETURN;\r\n  END IF;\r\n\r\n  RETURN QUERY\r\n  SELECT\r\n    slots.starts_at::time,\r\n    (\r\n      (\r\n        slots.starts_at AT TIME ZONE 'Europe/Dublin'\r\n      ) > statement_timestamp()\r\n\r\n      -- The original date and time are not a new proposal.\r\n      AND slots.starts_at IS DISTINCT FROM (\r\n        booking.appointment_date + booking.appointment_time\r\n      )\r\n\r\n      AND NOT EXISTS (\r\n        SELECT 1\r\n        FROM public.appointments AS other_booking\r\n        WHERE other_booking.designer_id = booking.designer_id\r\n\r\n          -- The appointment being moved cannot block itself.\r\n          AND other_booking.id <> booking.id\r\n          AND other_booking.status IN (\r\n            'pending', 'confirmed', 'in_progress'\r\n          )\r\n          AND tsrange(\r\n            other_booking.appointment_date\r\n              + other_booking.appointment_time,\r\n            other_booking.appointment_date\r\n              + other_booking.appointment_time\r\n              + make_interval(\r\n                  mins => other_booking.duration_minutes\r\n                ),\r\n            '[)'\r\n          ) && tsrange(\r\n            slots.starts_at,\r\n            slots.starts_at\r\n              + make_interval(mins => booking.duration_minutes),\r\n            '[)'\r\n          )\r\n      )\r\n    )\r\n  FROM public.designer_availability AS schedule\r\n  CROSS JOIN LATERAL generate_series(\r\n    p_date + schedule.start_time,\r\n    p_date + schedule.end_time\r\n      - make_interval(mins => booking.duration_minutes),\r\n    interval '30 minutes'\r\n  ) AS slots(starts_at)\r\n  WHERE schedule.designer_id = booking.designer_id\r\n    AND schedule.day_of_week =\r\n      EXTRACT(DOW FROM p_date)::smallint\r\n    AND schedule.is_available = true\r\n    AND schedule.start_time < schedule.end_time\r\n  ORDER BY slots.starts_at;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "get_reschedule_time_slots(p_appointment_id uuid, p_date date)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.prepare_booking_checkout(p_appointment_id uuid, p_checkout_request jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_payment public.appointment_payments%ROWTYPE;\r\n    v_appointment public.appointments%ROWTYPE;\r\n    v_expires_at timestamptz;\r\n    v_request jsonb;\r\nBEGIN\r\n    SELECT *\r\n    INTO STRICT v_appointment\r\n    FROM public.appointments\r\n    WHERE id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    SELECT *\r\n    INTO STRICT v_payment\r\n    FROM public.appointment_payments\r\n    WHERE appointment_id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    IF v_appointment.status IS DISTINCT FROM 'pending'\r\n       OR v_appointment.payment_status IS DISTINCT FROM 'unpaid'\r\n       OR v_payment.payment_status IS DISTINCT FROM 'pending'\r\n       OR v_payment.livemode IS DISTINCT FROM false\r\n       OR v_payment.stripe_checkout_session_id IS NOT NULL\r\n       OR v_payment.cancellation_requested_at IS NOT NULL THEN\r\n        RAISE EXCEPTION 'CHECKOUT_NOT_AVAILABLE';\r\n    END IF;\r\n\r\n    IF v_payment.checkout_request IS NULL THEN\r\n\r\n        IF p_checkout_request IS NULL\r\n           OR jsonb_typeof(p_checkout_request) <> 'object' THEN\r\n            RAISE EXCEPTION 'INVALID_CHECKOUT_REQUEST';\r\n        END IF;\r\n\r\n        v_expires_at := date_trunc('second', now())\r\n            + interval '45 minutes';\r\n\r\n        v_request := p_checkout_request ||\r\n            jsonb_build_object(\r\n                'expires_at',\r\n                extract(epoch FROM v_expires_at)::bigint::text\r\n            );\r\n\r\n        UPDATE public.appointment_payments\r\n        SET stripe_idempotency_key =\r\n                'nailsnow-booking-' || p_appointment_id::text,\r\n            checkout_creation_started_at = now(),\r\n            checkout_expires_at = v_expires_at,\r\n            checkout_request = v_request,\r\n            updated_at = now()\r\n        WHERE id = v_payment.id\r\n        RETURNING * INTO v_payment;\r\n\r\n    END IF;\r\n\r\n    RETURN jsonb_build_object(\r\n        'idempotency_key', v_payment.stripe_idempotency_key,\r\n        'checkout_request', v_payment.checkout_request,\r\n        'started_at', v_payment.checkout_creation_started_at,\r\n        'expires_at', v_payment.checkout_expires_at\r\n    );\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "prepare_booking_checkout(p_appointment_id uuid, p_checkout_request jsonb)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.prepare_booking_refund(p_appointment_id uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_appointment public.appointments%ROWTYPE;\r\n    v_payment public.appointment_payments%ROWTYPE;\r\nBEGIN\r\n    SELECT *\r\n    INTO STRICT v_appointment\r\n    FROM public.appointments\r\n    WHERE id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    SELECT *\r\n    INTO STRICT v_payment\r\n    FROM public.appointment_payments\r\n    WHERE appointment_id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    IF v_payment.livemode IS DISTINCT FROM false THEN\r\n        RAISE EXCEPTION 'LIVE_PAYMENTS_DISABLED';\r\n    END IF;\r\n\r\n    IF v_payment.payment_status = 'refunded' THEN\r\n        RETURN jsonb_build_object(\r\n            'result', 'refund_completed',\r\n            'refund_id', v_payment.stripe_refund_id\r\n        );\r\n    END IF;\r\n\r\n    IF v_payment.payment_status NOT IN (\r\n        'paid',\r\n        'refund_pending'\r\n    ) THEN\r\n        RAISE EXCEPTION 'PAYMENT_NOT_REFUNDABLE';\r\n    END IF;\r\n\r\n    IF v_payment.cancellation_requested_at IS NULL\r\n       AND v_appointment.status NOT IN (\r\n           'cancelled',\r\n           'declined'\r\n       ) THEN\r\n        RAISE EXCEPTION 'CANCELLATION_REQUIRED';\r\n    END IF;\r\n\r\n    IF v_payment.transfer_status\r\n        IS DISTINCT FROM 'not_started' THEN\r\n        RAISE EXCEPTION 'TRANSFER_REVIEW_REQUIRED';\r\n    END IF;\r\n\r\n    IF v_payment.stripe_payment_intent_id IS NULL\r\n       OR v_payment.paid_at IS NULL\r\n       OR v_payment.amount_total_cents <= 0 THEN\r\n        RAISE EXCEPTION 'INVALID_PAYMENT';\r\n    END IF;\r\n\r\n    IF v_payment.stripe_refund_id IS NOT NULL THEN\r\n        RETURN jsonb_build_object(\r\n            'result', 'refund_already_registered',\r\n            'refund_id', v_payment.stripe_refund_id\r\n        );\r\n    END IF;\r\n\r\n    IF v_payment.refund_requested_at IS NOT NULL THEN\r\n\r\n        IF v_payment.refund_requested_at\r\n                < now() - interval '1 hour'\r\n           OR v_payment.refund_idempotency_key IS NULL\r\n           OR v_payment.refund_amount_cents\r\n                IS DISTINCT FROM v_payment.amount_total_cents\r\n           OR v_payment.refund_status\r\n                IS DISTINCT FROM 'pending'\r\n           OR v_payment.payment_status\r\n                IS DISTINCT FROM 'refund_pending' THEN\r\n\r\n            RETURN jsonb_build_object(\r\n                'result',\r\n                'refund_reconciliation_required'\r\n            );\r\n\r\n        END IF;\r\n\r\n        RETURN jsonb_build_object(\r\n            'result', 'refund_prepared',\r\n            'payment_intent_id',\r\n                v_payment.stripe_payment_intent_id,\r\n            'amount',\r\n                v_payment.refund_amount_cents,\r\n            'idempotency_key',\r\n                v_payment.refund_idempotency_key\r\n        );\r\n\r\n    END IF;\r\n\r\n    UPDATE public.appointment_payments\r\n    SET payment_status = 'refund_pending',\r\n        refund_requested_at = now(),\r\n        refund_status = 'pending',\r\n        refund_amount_cents = amount_total_cents,\r\n        refund_idempotency_key =\r\n            'nailsnow-refund-' || id::text,\r\n        updated_at = now()\r\n    WHERE id = v_payment.id\r\n    RETURNING * INTO v_payment;\r\n\r\n    UPDATE public.appointments\r\n    SET payment_status = 'refund_pending'\r\n    WHERE id = p_appointment_id;\r\n\r\n    RETURN jsonb_build_object(\r\n        'result', 'refund_prepared',\r\n        'payment_intent_id',\r\n            v_payment.stripe_payment_intent_id,\r\n        'amount',\r\n            v_payment.refund_amount_cents,\r\n        'idempotency_key',\r\n            v_payment.refund_idempotency_key\r\n    );\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "prepare_booking_refund(p_appointment_id uuid)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.prevent_checkout_after_cancellation()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n    IF OLD.cancellation_requested_at IS NOT NULL\r\n       AND (\r\n           NEW.checkout_request\r\n               IS DISTINCT FROM OLD.checkout_request\r\n           OR NEW.stripe_idempotency_key\r\n               IS DISTINCT FROM OLD.stripe_idempotency_key\r\n           OR NEW.checkout_creation_started_at\r\n               IS DISTINCT FROM OLD.checkout_creation_started_at\r\n           OR NEW.checkout_expires_at\r\n               IS DISTINCT FROM OLD.checkout_expires_at\r\n       ) THEN\r\n\r\n        RAISE EXCEPTION 'CANCELLATION_ALREADY_REQUESTED';\r\n\r\n    END IF;\r\n\r\n    RETURN NEW;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "prevent_checkout_after_cancellation()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.protect_appointment_payment()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n  IF current_user IN ('postgres', 'service_role') THEN\r\n    RETURN NEW;\r\n  END IF;\r\n\r\n  IF TG_OP = 'INSERT' THEN\r\n    IF NEW.payment_status IS DISTINCT FROM 'unpaid'\r\n       OR NEW.stripe_payment_intent_id IS NOT NULL\r\n       OR NEW.paid_at IS NOT NULL\r\n       OR NEW.currency IS DISTINCT FROM 'eur'\r\n       OR NEW.service_fee IS DISTINCT FROM 0 THEN\r\n      RAISE EXCEPTION 'Payment fields cannot be set by the client';\r\n    END IF;\r\n  ELSIF TG_OP = 'UPDATE' THEN\r\n    IF NEW.payment_status IS DISTINCT FROM OLD.payment_status\r\n       OR NEW.stripe_payment_intent_id IS DISTINCT FROM OLD.stripe_payment_intent_id\r\n       OR NEW.paid_at IS DISTINCT FROM OLD.paid_at\r\n       OR NEW.currency IS DISTINCT FROM OLD.currency\r\n       OR NEW.service_fee IS DISTINCT FROM OLD.service_fee THEN\r\n      RAISE EXCEPTION 'Payment fields cannot be modified by the client';\r\n    END IF;\r\n  END IF;\r\n\r\n  RETURN NEW;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "protect_appointment_payment()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.protect_booking_cancellation()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n    IF NEW.status IS DISTINCT FROM OLD.status\r\n       AND NEW.status IN ('cancelled', 'declined')\r\n    THEN\r\n        IF EXISTS (\r\n            SELECT 1\r\n            FROM public.appointment_payments\r\n            WHERE appointment_id = OLD.id\r\n              AND payment_status IN (\r\n                  'pending',\r\n                  'processing',\r\n                  'paid',\r\n                  'refund_pending',\r\n                  'partially_refunded'\r\n              )\r\n        ) THEN\r\n            RAISE EXCEPTION\r\n                'PAYMENT_ACTION_REQUIRED: Payment must be resolved before cancellation';\r\n        END IF;\r\n    END IF;\r\n\r\n    RETURN NEW;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "protect_booking_cancellation()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.recover_booking_checkout(p_appointment_id uuid, p_session_id text, p_customer_id uuid, p_designer_id uuid, p_amount_cents bigint, p_currency text)\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_appointment public.appointments%ROWTYPE;\r\n    v_payment public.appointment_payments%ROWTYPE;\r\nBEGIN\r\n    IF p_session_id IS NULL\r\n       OR left(p_session_id, 8) <> 'cs_test_' THEN\r\n        RAISE EXCEPTION 'INVALID_TEST_SESSION';\r\n    END IF;\r\n\r\n    SELECT *\r\n    INTO STRICT v_appointment\r\n    FROM public.appointments\r\n    WHERE id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    SELECT *\r\n    INTO STRICT v_payment\r\n    FROM public.appointment_payments\r\n    WHERE appointment_id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    IF v_payment.livemode IS DISTINCT FROM false THEN\r\n        RAISE EXCEPTION 'LIVE_PAYMENTS_DISABLED';\r\n    END IF;\r\n\r\n    IF p_customer_id IS DISTINCT FROM v_payment.customer_id\r\n       OR p_designer_id IS DISTINCT FROM v_payment.designer_id\r\n       OR p_amount_cents IS DISTINCT FROM v_payment.amount_total_cents\r\n       OR p_currency IS DISTINCT FROM v_payment.currency\r\n       OR p_currency IS DISTINCT FROM 'eur'\r\n       OR v_appointment.customer_id IS DISTINCT FROM p_customer_id\r\n       OR v_appointment.designer_id IS DISTINCT FROM p_designer_id\r\n       OR v_appointment.price * 100 IS DISTINCT FROM p_amount_cents\r\n       OR v_appointment.currency IS DISTINCT FROM p_currency THEN\r\n        RAISE EXCEPTION 'CHECKOUT_DETAILS_MISMATCH';\r\n    END IF;\r\n\r\n    IF v_payment.stripe_checkout_session_id IS NOT NULL THEN\r\n\r\n        IF v_payment.stripe_checkout_session_id\r\n            IS DISTINCT FROM p_session_id THEN\r\n            RAISE EXCEPTION 'CHECKOUT_SESSION_CONFLICT';\r\n        END IF;\r\n\r\n        RETURN;\r\n    END IF;\r\n\r\n    IF v_payment.checkout_creation_started_at IS NULL\r\n       OR v_payment.checkout_request IS NULL\r\n       OR v_payment.stripe_idempotency_key IS NULL THEN\r\n        RAISE EXCEPTION 'CHECKOUT_NOT_PREPARED';\r\n    END IF;\r\n\r\n    IF v_payment.payment_status NOT IN (\r\n        'pending',\r\n        'processing'\r\n    ) THEN\r\n        RAISE EXCEPTION 'INVALID_CHECKOUT_STATE';\r\n    END IF;\r\n\r\n    UPDATE public.appointment_payments\r\n    SET stripe_checkout_session_id = p_session_id,\r\n        updated_at = now()\r\n    WHERE id = v_payment.id;\r\n\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "recover_booking_checkout(p_appointment_id uuid, p_session_id text, p_customer_id uuid, p_designer_id uuid, p_amount_cents bigint, p_currency text)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.request_appointment_completion(p_appointment_id uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n  booking public.appointments%ROWTYPE;\r\n  request_time timestamptz;\r\nBEGIN\r\n  IF auth.uid() IS NULL THEN\r\n    RAISE EXCEPTION 'SIGN_IN_REQUIRED';\r\n  END IF;\r\n\r\n  SELECT *\r\n  INTO booking\r\n  FROM public.appointments\r\n  WHERE id = p_appointment_id\r\n    AND designer_id = auth.uid()\r\n  FOR UPDATE;\r\n\r\n  IF NOT FOUND THEN\r\n    RAISE EXCEPTION 'APPOINTMENT_UNAVAILABLE';\r\n  END IF;\r\n\r\n  IF booking.customer_id = booking.designer_id THEN\r\n    RAISE EXCEPTION 'SELF_BOOKING_NOT_SUPPORTED';\r\n  END IF;\r\n\r\n  IF booking.status IS DISTINCT FROM 'in_progress' THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'not_in_progress'\r\n    );\r\n  END IF;\r\n\r\n  -- Requires a successful start-code verification.\r\n  IF NOT EXISTS (\r\n    SELECT 1\r\n    FROM public.appointment_start_verifications\r\n    WHERE appointment_id = booking.id\r\n      AND started_at IS NOT NULL\r\n  ) THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'start_not_verified'\r\n    );\r\n  END IF;\r\n\r\n  -- Repeated requests preserve the original timestamp.\r\n  INSERT INTO public.appointment_completion_requests (\r\n    appointment_id\r\n  )\r\n  VALUES (booking.id)\r\n  ON CONFLICT (appointment_id) DO NOTHING;\r\n\r\n  SELECT requested_at\r\n  INTO request_time\r\n  FROM public.appointment_completion_requests\r\n  WHERE appointment_id = booking.id;\r\n\r\n  RETURN jsonb_build_object(\r\n    'result', 'awaiting_customer_confirmation',\r\n    'requested_at', request_time\r\n  );\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "request_appointment_completion(p_appointment_id uuid)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.request_appointment_reschedule(p_appointment_id uuid, p_date date, p_time time without time zone)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n  booking public.appointments%ROWTYPE;\r\n  pending_request public.appointment_reschedule_requests%ROWTYPE;\r\n  new_request_id uuid;\r\nBEGIN\r\n  IF auth.uid() IS NULL THEN\r\n    RAISE EXCEPTION 'Authentication required'\r\n      USING ERRCODE = '42501';\r\n  END IF;\r\n\r\n  -- Locks the appointment while creating the proposal.\r\n  SELECT *\r\n  INTO booking\r\n  FROM public.appointments\r\n  WHERE id = p_appointment_id\r\n    AND (\r\n      customer_id = auth.uid()\r\n      OR designer_id = auth.uid()\r\n    )\r\n  FOR UPDATE;\r\n\r\n  IF NOT FOUND THEN\r\n    RAISE EXCEPTION 'Appointment not found'\r\n      USING ERRCODE = '42501';\r\n  END IF;\r\n\r\n  IF booking.customer_id = booking.designer_id THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'self_booking_not_supported'\r\n    );\r\n  END IF;\r\n\r\n  IF booking.status IS DISTINCT FROM 'confirmed'\r\n    OR EXISTS (\r\n      SELECT 1\r\n      FROM public.appointment_start_verifications\r\n      WHERE appointment_id = booking.id\r\n        AND started_at IS NOT NULL\r\n    )\r\n  THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'not_reschedulable'\r\n    );\r\n  END IF;\r\n\r\n  -- Allows only one pending proposal per appointment.\r\n  SELECT *\r\n  INTO pending_request\r\n  FROM public.appointment_reschedule_requests\r\n  WHERE appointment_id = booking.id\r\n    AND status = 'pending'\r\n  FOR UPDATE;\r\n\r\n  IF FOUND THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'pending_request_exists',\r\n      'request_id', pending_request.id\r\n    );\r\n  END IF;\r\n\r\n  IF p_date IS NULL OR p_time IS NULL THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'invalid_time'\r\n    );\r\n  END IF;\r\n\r\n  -- Checks working hours, duration, future time and conflicts.\r\n  -- Uses the original appointment's service duration.\r\n  IF NOT EXISTS (\r\n    SELECT 1\r\n    FROM public.get_reschedule_time_slots(\r\n      booking.id,\r\n      p_date\r\n    ) AS available_slot\r\n    WHERE available_slot.slot_time = p_time\r\n      AND available_slot.is_available = true\r\n  ) THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'time_unavailable'\r\n    );\r\n  END IF;\r\n\r\n  INSERT INTO public.appointment_reschedule_requests (\r\n    appointment_id,\r\n    requested_by,\r\n    original_date,\r\n    original_time,\r\n    proposed_date,\r\n    proposed_time\r\n  )\r\n  VALUES (\r\n    booking.id,\r\n    auth.uid(),\r\n    booking.appointment_date,\r\n    booking.appointment_time,\r\n    p_date,\r\n    p_time\r\n  )\r\n  RETURNING id INTO new_request_id;\r\n\r\n  RETURN jsonb_build_object(\r\n    'result', 'requested',\r\n    'request_id', new_request_id\r\n  );\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "request_appointment_reschedule(p_appointment_id uuid, p_date date, p_time time without time zone)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.request_booking_cancellation(p_appointment_id uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_user_id uuid := auth.uid();\r\n    v_appointment public.appointments%ROWTYPE;\r\n    v_payment public.appointment_payments%ROWTYPE;\r\n    v_target_status text;\r\n    v_has_payment boolean;\r\nBEGIN\r\n    IF v_user_id IS NULL THEN\r\n        RAISE EXCEPTION 'AUTHENTICATION_REQUIRED';\r\n    END IF;\r\n\r\n    SELECT *\r\n    INTO v_appointment\r\n    FROM public.appointments\r\n    WHERE id = p_appointment_id\r\n      AND (\r\n          customer_id = v_user_id\r\n          OR designer_id = v_user_id\r\n      )\r\n    FOR UPDATE;\r\n\r\n    IF NOT FOUND THEN\r\n        RAISE EXCEPTION 'APPOINTMENT_NOT_FOUND';\r\n    END IF;\r\n\r\n    SELECT *\r\n    INTO v_payment\r\n    FROM public.appointment_payments\r\n    WHERE appointment_id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    v_has_payment := FOUND;\r\n\r\n    IF v_has_payment THEN\r\n\r\n        IF v_payment.livemode IS DISTINCT FROM false THEN\r\n            RAISE EXCEPTION 'LIVE_PAYMENTS_DISABLED';\r\n        END IF;\r\n\r\n        IF v_payment.payment_status = 'refunded'\r\n           AND v_appointment.status IN (\r\n               'cancelled', 'declined'\r\n           ) THEN\r\n\r\n            RETURN jsonb_build_object(\r\n                'result', 'refund_completed',\r\n                'status', v_appointment.status\r\n            );\r\n\r\n        END IF;\r\n\r\n        IF v_payment.cancellation_requested_at IS NOT NULL\r\n           AND v_appointment.status IN (\r\n               'pending', 'cancelled', 'declined'\r\n           ) THEN\r\n\r\n            RETURN jsonb_build_object(\r\n                'result', 'already_requested',\r\n                'status', v_appointment.status,\r\n                'payment_status', v_payment.payment_status\r\n            );\r\n\r\n        END IF;\r\n\r\n    END IF;\r\n\r\n    IF v_appointment.status IN ('cancelled', 'declined') THEN\r\n\r\n        RETURN jsonb_build_object(\r\n            'result', 'already_closed',\r\n            'status', v_appointment.status\r\n        );\r\n\r\n    END IF;\r\n\r\n    IF v_appointment.status <> 'pending' THEN\r\n        RAISE EXCEPTION 'CANCELLATION_NOT_AVAILABLE';\r\n    END IF;\r\n\r\n    IF v_appointment.customer_id = v_user_id THEN\r\n        v_target_status := 'cancelled';\r\n    ELSE\r\n        v_target_status := 'declined';\r\n    END IF;\r\n\r\n    IF NOT v_has_payment THEN\r\n\r\n        IF v_appointment.payment_status\r\n            IS DISTINCT FROM 'unpaid' THEN\r\n            RAISE EXCEPTION 'PAYMENT_REVIEW_REQUIRED';\r\n        END IF;\r\n\r\n        UPDATE public.appointments\r\n        SET status = v_target_status\r\n        WHERE id = p_appointment_id;\r\n\r\n        RETURN jsonb_build_object(\r\n            'result', v_target_status\r\n        );\r\n\r\n    END IF;\r\n\r\n    IF v_payment.payment_status IN (\r\n        'pending',\r\n        'processing',\r\n        'paid',\r\n        'refund_pending',\r\n        'partially_refunded'\r\n    ) THEN\r\n\r\n        UPDATE public.appointment_payments\r\n        SET payment_status = CASE\r\n                WHEN payment_status = 'paid'\r\n                THEN 'refund_pending'\r\n                ELSE payment_status\r\n            END,\r\n            cancellation_requested_at = now(),\r\n            cancellation_requested_by = v_user_id,\r\n            cancellation_target_status = v_target_status,\r\n            cancellation_reason =\r\n                CASE\r\n                    WHEN v_target_status = 'declined'\r\n                    THEN 'designer_declined'\r\n                    ELSE 'customer_cancelled'\r\n                END,\r\n            updated_at = now()\r\n        WHERE id = v_payment.id;\r\n\r\n        IF v_payment.payment_status = 'paid' THEN\r\n            UPDATE public.appointments\r\n            SET payment_status = 'refund_pending'\r\n            WHERE id = p_appointment_id;\r\n        END IF;\r\n\r\n        RETURN jsonb_build_object(\r\n            'result', 'cancellation_requested'\r\n        );\r\n\r\n    END IF;\r\n\r\n    RETURN jsonb_build_object(\r\n        'result', 'payment_review_required'\r\n    );\r\n\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "request_booking_cancellation(p_appointment_id uuid)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.require_payment_before_confirmation()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n    IF NEW.status = 'confirmed'\r\n       AND OLD.status IS DISTINCT FROM 'confirmed' THEN\r\n\r\n        IF NEW.payment_status IS DISTINCT FROM 'paid'\r\n           OR NEW.paid_at IS NULL THEN\r\n            RAISE EXCEPTION 'PAYMENT_REQUIRED';\r\n        END IF;\r\n\r\n        IF NOT EXISTS (\r\n            SELECT 1\r\n            FROM public.appointment_payments\r\n            WHERE appointment_id = OLD.id\r\n              AND payment_status = 'paid'\r\n              AND stripe_payment_intent_id =\r\n                  NEW.stripe_payment_intent_id\r\n              AND cancellation_requested_at IS NULL\r\n              AND livemode = false\r\n        ) THEN\r\n            RAISE EXCEPTION 'PAYMENT_NOT_AVAILABLE_FOR_CONFIRMATION';\r\n        END IF;\r\n\r\n    END IF;\r\n\r\n    RETURN NEW;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "require_payment_before_confirmation()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.reserve_booking_payment(p_appointment_id uuid, p_customer_id uuid, p_amount_cents bigint)\n RETURNS boolean\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_appointment public.appointments%ROWTYPE;\r\n    v_payment_id uuid;\r\nBEGIN\r\n    SELECT *\r\n    INTO STRICT v_appointment\r\n    FROM public.appointments\r\n    WHERE id = p_appointment_id\r\n    FOR UPDATE;\r\n\r\n    IF v_appointment.customer_id\r\n        IS DISTINCT FROM p_customer_id THEN\r\n        RAISE EXCEPTION 'INVALID_CUSTOMER';\r\n    END IF;\r\n\r\n    IF v_appointment.status IS DISTINCT FROM 'pending'\r\n       OR v_appointment.payment_status IS DISTINCT FROM 'unpaid' THEN\r\n        RAISE EXCEPTION 'APPOINTMENT_NOT_AVAILABLE';\r\n    END IF;\r\n\r\n    IF p_amount_cents IS NULL\r\n       OR p_amount_cents < 50\r\n       OR v_appointment.price * 100\r\n           IS DISTINCT FROM p_amount_cents\r\n       OR v_appointment.currency IS DISTINCT FROM 'eur'\r\n       OR v_appointment.service_fee IS DISTINCT FROM 0 THEN\r\n        RAISE EXCEPTION 'INVALID_PAYMENT_AMOUNT';\r\n    END IF;\r\n\r\n    INSERT INTO public.appointment_payments (\r\n        appointment_id,\r\n        customer_id,\r\n        designer_id,\r\n        currency,\r\n        amount_total_cents,\r\n        platform_fee_cents,\r\n        payment_status,\r\n        livemode\r\n    )\r\n    VALUES (\r\n        v_appointment.id,\r\n        v_appointment.customer_id,\r\n        v_appointment.designer_id,\r\n        'eur',\r\n        p_amount_cents,\r\n        0,\r\n        'pending',\r\n        false\r\n    )\r\n    ON CONFLICT (appointment_id)\r\n    DO NOTHING\r\n    RETURNING id INTO v_payment_id;\r\n\r\n    RETURN v_payment_id IS NOT NULL;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "reserve_booking_payment(p_appointment_id uuid, p_customer_id uuid, p_amount_cents bigint)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.reset_reconciliation_on_payment_change()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n\r\n    IF NEW.livemode = false\r\n       AND NEW.payment_status = 'refund_pending'\r\n       AND OLD.payment_status IS DISTINCT FROM\r\n           NEW.payment_status\r\n    THEN\r\n\r\n        NEW.reconciliation_required := false;\r\n        NEW.reconciliation_error := NULL;\r\n        NEW.reconciliation_attempts := 0;\r\n        NEW.next_reconciliation_at := now();\r\n        NEW.reconciliation_locked_until := NULL;\r\n        NEW.reconciliation_lock_token := NULL;\r\n\r\n    END IF;\r\n\r\n    RETURN NEW;\r\n\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "reset_reconciliation_on_payment_change()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.respond_to_appointment_completion(p_appointment_id uuid, p_confirm boolean, p_reason text DEFAULT NULL::text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n  booking public.appointments%ROWTYPE;\r\n  completion public.appointment_completion_requests%ROWTYPE;\r\n  response_time timestamptz;\r\n  clean_reason text;\r\nBEGIN\r\n  IF auth.uid() IS NULL THEN\r\n    RAISE EXCEPTION 'SIGN_IN_REQUIRED';\r\n  END IF;\r\n\r\n  -- Locks the booking before checking or changing its status.\r\n  SELECT *\r\n  INTO booking\r\n  FROM public.appointments\r\n  WHERE id = p_appointment_id\r\n    AND customer_id = auth.uid()\r\n  FOR UPDATE;\r\n\r\n  IF NOT FOUND THEN\r\n    RAISE EXCEPTION 'APPOINTMENT_UNAVAILABLE';\r\n  END IF;\r\n\r\n  IF booking.customer_id = booking.designer_id THEN\r\n    RAISE EXCEPTION 'SELF_BOOKING_NOT_SUPPORTED';\r\n  END IF;\r\n\r\n  IF p_confirm IS NULL THEN\r\n    RETURN jsonb_build_object('result', 'invalid_response');\r\n  END IF;\r\n\r\n  SELECT *\r\n  INTO completion\r\n  FROM public.appointment_completion_requests\r\n  WHERE appointment_id = booking.id\r\n  FOR UPDATE;\r\n\r\n  IF NOT FOUND THEN\r\n    RETURN jsonb_build_object('result', 'completion_not_requested');\r\n  END IF;\r\n\r\n  -- Repeated calls cannot overwrite an existing customer response.\r\n  IF completion.customer_confirmed_at IS NOT NULL THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'already_confirmed',\r\n      'status', booking.status\r\n    );\r\n  END IF;\r\n\r\n  IF completion.disputed_at IS NOT NULL THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'already_disputed',\r\n      'status', booking.status\r\n    );\r\n  END IF;\r\n\r\n  IF booking.status IS DISTINCT FROM 'in_progress' THEN\r\n    RETURN jsonb_build_object('result', 'not_in_progress');\r\n  END IF;\r\n\r\n  IF NOT EXISTS (\r\n    SELECT 1\r\n    FROM public.appointment_start_verifications\r\n    WHERE appointment_id = booking.id\r\n      AND started_at IS NOT NULL\r\n  ) THEN\r\n    RETURN jsonb_build_object('result', 'start_not_verified');\r\n  END IF;\r\n\r\n  response_time := clock_timestamp();\r\n\r\n  IF p_confirm THEN\r\n    UPDATE public.appointment_completion_requests\r\n    SET customer_confirmed_at = response_time\r\n    WHERE appointment_id = booking.id;\r\n\r\n    UPDATE public.appointments\r\n    SET status = 'completed'\r\n    WHERE id = booking.id;\r\n\r\n    RETURN jsonb_build_object('result', 'completed');\r\n  END IF;\r\n\r\n  clean_reason := btrim(p_reason);\r\n\r\n  IF clean_reason IS NULL\r\n    OR char_length(clean_reason) NOT BETWEEN 10 AND 2000\r\n  THEN\r\n    RETURN jsonb_build_object('result', 'invalid_reason');\r\n  END IF;\r\n\r\n  UPDATE public.appointment_completion_requests\r\n  SET\r\n    disputed_at = response_time,\r\n    dispute_reason = clean_reason\r\n  WHERE appointment_id = booking.id;\r\n\r\n  UPDATE public.appointments\r\n  SET status = 'disputed'\r\n  WHERE id = booking.id;\r\n\r\n  RETURN jsonb_build_object('result', 'disputed');\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "respond_to_appointment_completion(p_appointment_id uuid, p_confirm boolean, p_reason text)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.respond_to_appointment_reschedule(p_request_id uuid, p_action text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n  booking_id uuid;\r\n  booking public.appointments%ROWTYPE;\r\n  proposal public.appointment_reschedule_requests%ROWTYPE;\r\nBEGIN\r\n  IF auth.uid() IS NULL THEN\r\n    RAISE EXCEPTION 'Authentication required'\r\n      USING ERRCODE = '42501';\r\n  END IF;\r\n\r\n  IF p_action IS NULL\r\n    OR p_action NOT IN ('accept', 'decline', 'withdraw')\r\n  THEN\r\n    RETURN jsonb_build_object('result', 'invalid_action');\r\n  END IF;\r\n\r\n  SELECT appointment_id\r\n  INTO booking_id\r\n  FROM public.appointment_reschedule_requests\r\n  WHERE id = p_request_id;\r\n\r\n  -- Always locks the appointment before the proposal.\r\n  SELECT *\r\n  INTO booking\r\n  FROM public.appointments\r\n  WHERE id = booking_id\r\n    AND (\r\n      customer_id = auth.uid()\r\n      OR designer_id = auth.uid()\r\n    )\r\n  FOR UPDATE;\r\n\r\n  IF NOT FOUND THEN\r\n    RAISE EXCEPTION 'Appointment not found'\r\n      USING ERRCODE = '42501';\r\n  END IF;\r\n\r\n  SELECT *\r\n  INTO proposal\r\n  FROM public.appointment_reschedule_requests\r\n  WHERE id = p_request_id\r\n    AND appointment_id = booking.id\r\n  FOR UPDATE;\r\n\r\n  IF NOT FOUND THEN\r\n    RAISE EXCEPTION 'Reschedule request not found'\r\n      USING ERRCODE = '42501';\r\n  END IF;\r\n\r\n  -- The sender may withdraw, but cannot accept their own proposal.\r\n  IF (\r\n    p_action = 'withdraw'\r\n    AND proposal.requested_by IS DISTINCT FROM auth.uid()\r\n  ) OR (\r\n    p_action IN ('accept', 'decline')\r\n    AND proposal.requested_by = auth.uid()\r\n  ) THEN\r\n    RETURN jsonb_build_object('result', 'not_allowed');\r\n  END IF;\r\n\r\n  -- Repeated responses never change an already handled proposal.\r\n  IF proposal.status <> 'pending' THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'already_handled',\r\n      'request_status', proposal.status\r\n    );\r\n  END IF;\r\n\r\n  IF p_action = 'withdraw' THEN\r\n    UPDATE public.appointment_reschedule_requests\r\n    SET status = 'withdrawn',\r\n        responded_at = clock_timestamp()\r\n    WHERE id = proposal.id;\r\n\r\n    RETURN jsonb_build_object('result', 'withdrawn');\r\n  END IF;\r\n\r\n  -- An old proposal cannot move a changed or started appointment.\r\n  IF booking.status IS DISTINCT FROM 'confirmed'\r\n    OR booking.customer_id = booking.designer_id\r\n    OR booking.appointment_date\r\n      IS DISTINCT FROM proposal.original_date\r\n    OR booking.appointment_time\r\n      IS DISTINCT FROM proposal.original_time\r\n    OR EXISTS (\r\n      SELECT 1\r\n      FROM public.appointment_start_verifications\r\n      WHERE appointment_id = booking.id\r\n        AND started_at IS NOT NULL\r\n    )\r\n  THEN\r\n    UPDATE public.appointment_reschedule_requests\r\n    SET status = 'expired',\r\n        responded_at = clock_timestamp()\r\n    WHERE id = proposal.id;\r\n\r\n    RETURN jsonb_build_object('result', 'expired');\r\n  END IF;\r\n\r\n  IF p_action = 'decline' THEN\r\n    UPDATE public.appointment_reschedule_requests\r\n    SET status = 'declined',\r\n        responded_at = clock_timestamp()\r\n    WHERE id = proposal.id;\r\n\r\n    RETURN jsonb_build_object('result', 'declined');\r\n  END IF;\r\n\r\n  -- Checks availability again when the other participant accepts.\r\n  IF (\r\n    (proposal.proposed_date + proposal.proposed_time)\r\n      AT TIME ZONE 'Europe/Dublin'\r\n  ) <= clock_timestamp()\r\n    OR NOT EXISTS (\r\n      SELECT 1\r\n      FROM public.get_reschedule_time_slots(\r\n        booking.id,\r\n        proposal.proposed_date\r\n      ) AS available_slot\r\n      WHERE available_slot.slot_time = proposal.proposed_time\r\n        AND available_slot.is_available = true\r\n    )\r\n  THEN\r\n    UPDATE public.appointment_reschedule_requests\r\n    SET status = 'expired',\r\n        responded_at = clock_timestamp()\r\n    WHERE id = proposal.id;\r\n\r\n    RETURN jsonb_build_object('result', 'time_unavailable');\r\n  END IF;\r\n\r\n  BEGIN\r\n    -- Updates only the agreed date and time.\r\n    UPDATE public.appointments\r\n    SET appointment_date = proposal.proposed_date,\r\n        appointment_time = proposal.proposed_time\r\n    WHERE id = booking.id;\r\n\r\n    -- Invalidates the old start code.\r\n    -- The customer can request a new one for the rescheduled booking.\r\n    DELETE FROM public.appointment_start_verifications\r\n    WHERE appointment_id = booking.id\r\n      AND started_at IS NULL;\r\n\r\n    UPDATE public.appointment_reschedule_requests\r\n    SET status = 'accepted',\r\n        responded_at = clock_timestamp()\r\n    WHERE id = proposal.id;\r\n\r\n  EXCEPTION\r\n    -- Another booking may have reserved this time concurrently.\r\n    WHEN exclusion_violation THEN\r\n      UPDATE public.appointment_reschedule_requests\r\n      SET status = 'expired',\r\n          responded_at = clock_timestamp()\r\n      WHERE id = proposal.id;\r\n\r\n      RETURN jsonb_build_object('result', 'time_unavailable');\r\n  END;\r\n\r\n  RETURN jsonb_build_object(\r\n    'result', 'accepted',\r\n    'appointment_id', booking.id,\r\n    'appointment_date', proposal.proposed_date,\r\n    'appointment_time', proposal.proposed_time\r\n  );\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "respond_to_appointment_reschedule(p_request_id uuid, p_action text)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.route_payment_to_refund()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n    IF NEW.payment_status = 'paid'\r\n       AND OLD.payment_status IN (\r\n           'pending',\r\n           'processing'\r\n       )\r\n       AND NEW.cancellation_requested_at IS NOT NULL\r\n    THEN\r\n        NEW.payment_status := 'refund_pending';\r\n    END IF;\r\n\r\n    RETURN NEW;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "route_payment_to_refund()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.save_designer_profile(p_name text, p_bio text, p_location text, p_instagram text, p_years_experience integer, p_avatar_url text, p_starting_price numeric, p_phone text)\n RETURNS boolean\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n    v_user_id uuid := auth.uid();\r\nBEGIN\r\n\r\n    IF v_user_id IS NULL THEN\r\n        RAISE EXCEPTION 'Authentication required';\r\n    END IF;\r\n\r\n    UPDATE public.profiles\r\n    SET\r\n        name = TRIM(p_name),\r\n        bio = TRIM(p_bio),\r\n        location = TRIM(p_location),\r\n        instagram = TRIM(p_instagram),\r\n        years_experience = p_years_experience,\r\n        avatar_url = p_avatar_url,\r\n        starting_price = p_starting_price\r\n    WHERE id = v_user_id\r\n    AND user_type = 'designer';\r\n\r\n    IF NOT FOUND THEN\r\n        RAISE EXCEPTION 'Designer profile not found';\r\n    END IF;\r\n\r\n    INSERT INTO public.profile_private_details (\r\n        user_id,\r\n        phone\r\n    )\r\n    VALUES (\r\n        v_user_id,\r\n        NULLIF(TRIM(p_phone), '')\r\n    )\r\n    ON CONFLICT (user_id)\r\n    DO UPDATE SET\r\n        phone = EXCLUDED.phone;\r\n\r\n    RETURN true;\r\n\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "save_designer_profile(p_name text, p_bio text, p_location text, p_instagram text, p_years_experience integer, p_avatar_url text, p_starting_price numeric, p_phone text)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.start_appointment_with_code(p_appointment_id uuid, p_code text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n  booking public.appointments%ROWTYPE;\r\n  verification public.appointment_start_verifications%ROWTYPE;\r\n  attempts integer;\r\n  started_time timestamptz;\r\nBEGIN\r\n  IF auth.uid() IS NULL THEN\r\n    RAISE EXCEPTION 'SIGN_IN_REQUIRED';\r\n  END IF;\r\n\r\n  -- Serializes simultaneous attempts for the same booking.\r\n  SELECT *\r\n  INTO booking\r\n  FROM public.appointments\r\n  WHERE id = p_appointment_id\r\n    AND designer_id = auth.uid()\r\n  FOR UPDATE;\r\n\r\n  IF NOT FOUND THEN\r\n    RAISE EXCEPTION 'APPOINTMENT_UNAVAILABLE';\r\n  END IF;\r\n\r\n  IF booking.customer_id = booking.designer_id THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'self_booking_not_supported'\r\n    );\r\n  END IF;\r\n\r\n  SELECT *\r\n  INTO verification\r\n  FROM public.appointment_start_verifications\r\n  WHERE appointment_id = booking.id\r\n  FOR UPDATE;\r\n\r\n  IF NOT FOUND THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'code_not_requested'\r\n    );\r\n  END IF;\r\n\r\n  -- A repeated request cannot start the appointment twice.\r\n  IF verification.started_at IS NOT NULL THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'already_started'\r\n    );\r\n  END IF;\r\n\r\n  IF booking.status <> 'confirmed' THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'not_confirmed'\r\n    );\r\n  END IF;\r\n\r\n  IF booking.appointment_date IS DISTINCT FROM\r\n    (clock_timestamp() AT TIME ZONE 'Europe/Dublin')::date\r\n  THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'wrong_date'\r\n    );\r\n  END IF;\r\n\r\n  IF verification.locked_until > clock_timestamp() THEN\r\n    RETURN jsonb_build_object(\r\n      'result', 'locked',\r\n      'retry_at', verification.locked_until\r\n    );\r\n  END IF;\r\n\r\n  -- Resets the counter after a previous lock has expired.\r\n  attempts := CASE\r\n    WHEN verification.locked_until IS NOT NULL THEN 0\r\n    ELSE verification.failed_attempts\r\n  END;\r\n\r\n  IF p_code IS NULL\r\n    OR upper(btrim(p_code)) <> verification.start_code\r\n  THEN\r\n    attempts := attempts + 1;\r\n\r\n    UPDATE public.appointment_start_verifications\r\n    SET\r\n      failed_attempts = attempts,\r\n      locked_until = CASE\r\n        WHEN attempts >= 5\r\n          THEN clock_timestamp() + interval '15 minutes'\r\n        ELSE NULL\r\n      END\r\n    WHERE appointment_id = booking.id;\r\n\r\n    -- Returns normally so failed attempts remain saved.\r\n    RETURN jsonb_build_object(\r\n      'result', CASE\r\n        WHEN attempts >= 5 THEN 'locked'\r\n        ELSE 'invalid_code'\r\n      END,\r\n      'attempts_remaining', greatest(0, 5 - attempts)\r\n    );\r\n  END IF;\r\n\r\n  started_time := clock_timestamp();\r\n\r\n  UPDATE public.appointment_start_verifications\r\n  SET\r\n    started_at = started_time,\r\n    failed_attempts = 0,\r\n    locked_until = NULL\r\n  WHERE appointment_id = booking.id;\r\n\r\n  UPDATE public.appointments\r\n  SET status = 'in_progress'\r\n  WHERE id = booking.id;\r\n\r\n  RETURN jsonb_build_object(\r\n    'result', 'started',\r\n    'started_at', started_time\r\n  );\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": true
+        },
+        "object_name": "start_appointment_with_code(p_appointment_id uuid, p_code text)"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.sync_booking_refund_pending()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n    IF NEW.payment_status = 'paid'\r\n       AND EXISTS (\r\n           SELECT 1\r\n           FROM public.appointment_payments\r\n           WHERE appointment_id = NEW.id\r\n             AND payment_status = 'refund_pending'\r\n             AND stripe_payment_intent_id =\r\n                 NEW.stripe_payment_intent_id\r\n       )\r\n    THEN\r\n        NEW.payment_status := 'refund_pending';\r\n    END IF;\r\n\r\n    RETURN NEW;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "sync_booking_refund_pending()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.update_profile_private_details_timestamp()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n\r\n    IF NEW.user_id IS DISTINCT FROM OLD.user_id THEN\r\n        RAISE EXCEPTION\r\n            'Private profile owner cannot be changed';\r\n    END IF;\r\n\r\n    NEW.updated_at := now();\r\n\r\n    RETURN NEW;\r\n\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "update_profile_private_details_timestamp()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.validate_appointment_availability()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n  selected_schedule public.designer_availability%ROWTYPE;\r\n  booking_start timestamp;\r\n  booking_end timestamp;\r\nBEGIN\r\n  -- Requires valid scheduling information.\r\n  IF NEW.designer_id IS NULL\r\n    OR NEW.appointment_date IS NULL\r\n    OR NEW.appointment_time IS NULL\r\n    OR NEW.duration_minutes IS NULL\r\n    OR NEW.duration_minutes <= 0\r\n  THEN\r\n    RAISE EXCEPTION USING\r\n      ERRCODE = 'P1003',\r\n      MESSAGE = 'BOOKING_OUTSIDE_AVAILABILITY';\r\n  END IF;\r\n\r\n  -- PostgreSQL weekdays: Sunday = 0, Monday = 1, etc.\r\n  SELECT *\r\n  INTO selected_schedule\r\n  FROM public.designer_availability\r\n  WHERE designer_id = NEW.designer_id\r\n    AND day_of_week =\r\n      EXTRACT(DOW FROM NEW.appointment_date)::smallint;\r\n\r\n  -- Missing schedules and closed days cannot receive bookings.\r\n  IF NOT FOUND OR NOT selected_schedule.is_available THEN\r\n    RAISE EXCEPTION USING\r\n      ERRCODE = 'P1003',\r\n      MESSAGE = 'BOOKING_OUTSIDE_AVAILABILITY';\r\n  END IF;\r\n\r\n  booking_start :=\r\n    NEW.appointment_date + NEW.appointment_time;\r\n\r\n  booking_end :=\r\n    booking_start + make_interval(mins => NEW.duration_minutes);\r\n\r\n  -- Uses complete timestamps so bookings cannot wrap past midnight.\r\n  IF booking_start <\r\n      NEW.appointment_date + selected_schedule.start_time\r\n    OR booking_end >\r\n      NEW.appointment_date + selected_schedule.end_time\r\n  THEN\r\n    RAISE EXCEPTION USING\r\n      ERRCODE = 'P1003',\r\n      MESSAGE = 'BOOKING_OUTSIDE_AVAILABILITY';\r\n  END IF;\r\n\r\n  RETURN NEW;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "validate_appointment_availability()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.validate_appointment_future_start()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nBEGIN\r\n  IF NEW.appointment_date IS NOT NULL\r\n    AND NEW.appointment_time IS NOT NULL\r\n    AND (\r\n      (NEW.appointment_date + NEW.appointment_time)\r\n        AT TIME ZONE 'Europe/Dublin'\r\n    ) <= clock_timestamp()\r\n  THEN\r\n    RAISE EXCEPTION USING\r\n      ERRCODE = 'P1004',\r\n      MESSAGE = 'BOOKING_TIME_ALREADY_PASSED';\r\n  END IF;\r\n\r\n  RETURN NEW;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "validate_appointment_future_start()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.validate_appointment_service()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\r\nDECLARE\r\n  selected_service public.designer_services%ROWTYPE;\r\nBEGIN\r\n  SELECT *\r\n  INTO selected_service\r\n  FROM public.designer_services\r\n  WHERE id = NEW.service_id\r\n    AND designer_id = NEW.designer_id\r\n    AND is_active = true;\r\n\r\n  IF NOT FOUND THEN\r\n    RAISE EXCEPTION USING\r\n      ERRCODE = 'P1001',\r\n      MESSAGE = 'BOOKING_SERVICE_UNAVAILABLE';\r\n  END IF;\r\n\r\n  -- Rejects invalid service configuration.\r\n  IF selected_service.name IS NULL\r\n    OR btrim(selected_service.name) = ''\r\n    OR selected_service.price IS NULL\r\n    OR selected_service.price < 0\r\n    OR selected_service.price::text IN ('NaN', 'Infinity', '-Infinity')\r\n    OR selected_service.duration_minutes IS NULL\r\n    OR selected_service.duration_minutes <= 0\r\n  THEN\r\n    RAISE EXCEPTION USING\r\n      ERRCODE = 'P1001',\r\n      MESSAGE = 'BOOKING_SERVICE_UNAVAILABLE';\r\n  END IF;\r\n\r\n  -- Requires the customer's reviewed details to match the catalog.\r\n  IF NEW.service_name IS DISTINCT FROM selected_service.name\r\n    OR NEW.price IS DISTINCT FROM selected_service.price\r\n    OR NEW.duration_minutes IS DISTINCT FROM selected_service.duration_minutes\r\n  THEN\r\n    RAISE EXCEPTION USING\r\n      ERRCODE = 'P1002',\r\n      MESSAGE = 'BOOKING_SERVICE_CHANGED';\r\n  END IF;\r\n\r\n  RETURN NEW;\r\nEND;\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "validate_appointment_service()"
+      },
+      {
+        "details": {
+          "owner": "postgres",
+          "definition": "CREATE OR REPLACE FUNCTION public.validate_payment_reconciliation_lock(p_payment_id uuid, p_lock_token uuid)\n RETURNS boolean\n LANGUAGE sql\n SET search_path TO ''\nAS $function$\r\n    SELECT EXISTS (\r\n        SELECT 1\r\n        FROM public.appointment_payments p\r\n        WHERE p.id = p_payment_id\r\n          AND p.livemode = false\r\n          AND p.reconciliation_lock_token = p_lock_token\r\n          AND p.reconciliation_locked_until >\r\n              now() + interval '60 seconds'\r\n          AND p.reconciliation_required = false\r\n          AND p.payment_status IN (\r\n              'pending',\r\n              'processing',\r\n              'refund_pending'\r\n          )\r\n    );\r\n$function$\n",
+          "volatility": "v",
+          "configuration": [
+            "search_path=\"\""
+          ],
+          "security_definer": false
+        },
+        "object_name": "validate_payment_reconciliation_lock(p_payment_id uuid, p_lock_token uuid)"
+      }
+    ]
+  },
+  {
+    "component": "index",
+    "total": 29,
+    "definitions": [
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_completion_requests_pkey ON public.appointment_completion_requests USING btree (appointment_id)"
+        },
+        "object_name": "appointment_completion_requests.appointment_completion_requests_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE INDEX appointment_payments_customer_idx ON public.appointment_payments USING btree (customer_id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_customer_idx"
+      },
+      {
+        "details": {
+          "definition": "CREATE INDEX appointment_payments_designer_idx ON public.appointment_payments USING btree (designer_id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_designer_idx"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_payments_idempotency_key_unique ON public.appointment_payments USING btree (stripe_idempotency_key) WHERE (stripe_idempotency_key IS NOT NULL)"
+        },
+        "object_name": "appointment_payments.appointment_payments_idempotency_key_unique"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_payments_one_per_appointment ON public.appointment_payments USING btree (appointment_id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_one_per_appointment"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_payments_pkey ON public.appointment_payments USING btree (id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE INDEX appointment_payments_reconciliation_idx ON public.appointment_payments USING btree (next_reconciliation_at, updated_at) WHERE ((livemode = false) AND (payment_status = ANY (ARRAY['pending'::text, 'processing'::text, 'refund_pending'::text])))"
+        },
+        "object_name": "appointment_payments.appointment_payments_reconciliation_idx"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_payments_refund_idempotency_unique ON public.appointment_payments USING btree (refund_idempotency_key) WHERE (refund_idempotency_key IS NOT NULL)"
+        },
+        "object_name": "appointment_payments.appointment_payments_refund_idempotency_unique"
+      },
+      {
+        "details": {
+          "definition": "CREATE INDEX appointment_payments_status_idx ON public.appointment_payments USING btree (payment_status)"
+        },
+        "object_name": "appointment_payments.appointment_payments_status_idx"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_payments_stripe_checkout_session_id_key ON public.appointment_payments USING btree (stripe_checkout_session_id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_stripe_checkout_session_id_key"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_payments_stripe_payment_intent_id_key ON public.appointment_payments USING btree (stripe_payment_intent_id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_stripe_payment_intent_id_key"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_payments_stripe_transfer_id_key ON public.appointment_payments USING btree (stripe_transfer_id)"
+        },
+        "object_name": "appointment_payments.appointment_payments_stripe_transfer_id_key"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_private_addresses_pkey ON public.appointment_private_addresses USING btree (appointment_id)"
+        },
+        "object_name": "appointment_private_addresses.appointment_private_addresses_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_one_pending_reschedule ON public.appointment_reschedule_requests USING btree (appointment_id) WHERE (status = 'pending'::text)"
+        },
+        "object_name": "appointment_reschedule_requests.appointment_one_pending_reschedule"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_reschedule_requests_pkey ON public.appointment_reschedule_requests USING btree (id)"
+        },
+        "object_name": "appointment_reschedule_requests.appointment_reschedule_requests_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointment_start_verifications_pkey ON public.appointment_start_verifications USING btree (appointment_id)"
+        },
+        "object_name": "appointment_start_verifications.appointment_start_verifications_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE INDEX appointments_no_overlap ON public.appointments USING gist (designer_id, tsrange((appointment_date + appointment_time), ((appointment_date + appointment_time) + make_interval(mins => duration_minutes)), '[)'::text)) WHERE (status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'in_progress'::text]))"
+        },
+        "object_name": "appointments.appointments_no_overlap"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointments_pkey ON public.appointments USING btree (id)"
+        },
+        "object_name": "appointments.appointments_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX appointments_stripe_payment_intent_unique ON public.appointments USING btree (stripe_payment_intent_id) WHERE (stripe_payment_intent_id IS NOT NULL)"
+        },
+        "object_name": "appointments.appointments_stripe_payment_intent_unique"
+      },
+      {
+        "details": {
+          "definition": "CREATE INDEX chat_messages_appointment_time_idx ON public.chat_messages USING btree (appointment_id, created_at)"
+        },
+        "object_name": "chat_messages.chat_messages_appointment_time_idx"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX chat_messages_pkey ON public.chat_messages USING btree (id)"
+        },
+        "object_name": "chat_messages.chat_messages_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX designer_availability_pkey ON public.designer_availability USING btree (designer_id, day_of_week)"
+        },
+        "object_name": "designer_availability.designer_availability_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX designer_private_addresses_pkey ON public.designer_private_addresses USING btree (designer_id)"
+        },
+        "object_name": "designer_private_addresses.designer_private_addresses_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX designer_services_pkey ON public.designer_services USING btree (id)"
+        },
+        "object_name": "designer_services.designer_services_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX designer_stripe_accounts_pkey ON public.designer_stripe_accounts USING btree (designer_id, livemode)"
+        },
+        "object_name": "designer_stripe_accounts.designer_stripe_accounts_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX designer_stripe_accounts_stripe_account_id_key ON public.designer_stripe_accounts USING btree (stripe_account_id)"
+        },
+        "object_name": "designer_stripe_accounts.designer_stripe_accounts_stripe_account_id_key"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX portfolio_photos_pkey ON public.portfolio_photos USING btree (id)"
+        },
+        "object_name": "portfolio_photos.portfolio_photos_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX profile_private_details_pkey ON public.profile_private_details USING btree (user_id)"
+        },
+        "object_name": "profile_private_details.profile_private_details_pkey"
+      },
+      {
+        "details": {
+          "definition": "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)"
+        },
+        "object_name": "profiles.profiles_pkey"
+      }
+    ]
+  },
+  {
+    "component": "policy",
+    "total": 39,
+    "definitions": [
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(EXISTS ( SELECT 1\n   FROM appointments booking\n  WHERE ((booking.id = appointment_completion_requests.appointment_id) AND ((booking.customer_id = ( SELECT auth.uid() AS uid)) OR (booking.designer_id = ( SELECT auth.uid() AS uid))))))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.appointment_completion_requests.Participants can read completion requests"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(customer_id = ( SELECT auth.uid() AS uid))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.appointment_payments.Customers can view their own appointment payments"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(designer_id = ( SELECT auth.uid() AS uid))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.appointment_payments.Designers can view payments for their appointments"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(EXISTS ( SELECT 1\n   FROM appointments booking\n  WHERE ((booking.id = appointment_reschedule_requests.appointment_id) AND ((booking.customer_id = ( SELECT auth.uid() AS uid)) OR (booking.designer_id = ( SELECT auth.uid() AS uid))))))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.appointment_reschedule_requests.Participants can read reschedule requests"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "((customer_id = ( SELECT auth.uid() AS uid)) AND (status = 'pending'::text))",
+          "command": "UPDATE",
+          "permissive": "PERMISSIVE",
+          "with_check": "((customer_id = ( SELECT auth.uid() AS uid)) AND (status = 'cancelled'::text))"
+        },
+        "object_name": "public.appointments.Customer can cancel pending appointments"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "((auth.uid() = customer_id) OR (auth.uid() = designer_id))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.appointments.Customers and designers can view their appointments"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT",
+          "permissive": "PERMISSIVE",
+          "with_check": "((customer_id = ( SELECT auth.uid() AS uid)) AND (status = 'pending'::text))"
+        },
+        "object_name": "public.appointments.Customers can create their own appointments"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "((designer_id = ( SELECT auth.uid() AS uid)) AND (status = 'pending'::text))",
+          "command": "UPDATE",
+          "permissive": "PERMISSIVE",
+          "with_check": "((designer_id = ( SELECT auth.uid() AS uid)) AND (status = 'confirmed'::text))"
+        },
+        "object_name": "public.appointments.Designer can confirm pending appointments"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "((designer_id = ( SELECT auth.uid() AS uid)) AND (status = 'pending'::text))",
+          "command": "UPDATE",
+          "permissive": "PERMISSIVE",
+          "with_check": "((designer_id = ( SELECT auth.uid() AS uid)) AND (status = 'declined'::text))"
+        },
+        "object_name": "public.appointments.Designer can decline pending appointments"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(EXISTS ( SELECT 1\n   FROM appointments a\n  WHERE ((a.id = chat_messages.appointment_id) AND ((( SELECT auth.uid() AS uid) = a.customer_id) OR (( SELECT auth.uid() AS uid) = a.designer_id)))))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.chat_messages.Participants can read messages"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT",
+          "permissive": "PERMISSIVE",
+          "with_check": "((sender_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM appointments a\n  WHERE ((a.id = chat_messages.appointment_id) AND ((( SELECT auth.uid() AS uid) = a.customer_id) OR (( SELECT auth.uid() AS uid) = a.designer_id))))))"
+        },
+        "object_name": "public.chat_messages.Participants can send messages"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "true",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.designer_availability.Authenticated users read availability"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT",
+          "permissive": "PERMISSIVE",
+          "with_check": "((designer_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles\n  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.user_type = 'designer'::text)))))"
+        },
+        "object_name": "public.designer_availability.Designers insert own availability"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "((designer_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles\n  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.user_type = 'designer'::text)))))",
+          "command": "UPDATE",
+          "permissive": "PERMISSIVE",
+          "with_check": "((designer_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles\n  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.user_type = 'designer'::text)))))"
+        },
+        "object_name": "public.designer_availability.Designers update own availability"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT",
+          "permissive": "PERMISSIVE",
+          "with_check": "((designer_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles\n  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.user_type = 'designer'::text)))))"
+        },
+        "object_name": "public.designer_private_addresses.Designers can insert their own private address"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(designer_id = ( SELECT auth.uid() AS uid))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.designer_private_addresses.Designers can read their own private address"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(designer_id = ( SELECT auth.uid() AS uid))",
+          "command": "UPDATE",
+          "permissive": "PERMISSIVE",
+          "with_check": "((designer_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles\n  WHERE ((profiles.id = ( SELECT auth.uid() AS uid)) AND (profiles.user_type = 'designer'::text)))))"
+        },
+        "object_name": "public.designer_private_addresses.Designers can update their own private address"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "true",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.designer_services.Authenticated users can view designer services"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(designer_id = auth.uid())",
+          "command": "DELETE",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.designer_services.Designers can delete own services"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT",
+          "permissive": "PERMISSIVE",
+          "with_check": "(designer_id = auth.uid())"
+        },
+        "object_name": "public.designer_services.Designers can insert own services"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(designer_id = auth.uid())",
+          "command": "UPDATE",
+          "permissive": "PERMISSIVE",
+          "with_check": "(designer_id = auth.uid())"
+        },
+        "object_name": "public.designer_services.Designers can update own services"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(designer_id = ( SELECT auth.uid() AS uid))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.designer_stripe_accounts.Designers can view their own Stripe account"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "true",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.portfolio_photos.Authenticated users can view portfolio photos"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(designer_id = auth.uid())",
+          "command": "DELETE",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.portfolio_photos.Designers can delete own portfolio photos"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT",
+          "permissive": "PERMISSIVE",
+          "with_check": "(designer_id = auth.uid())"
+        },
+        "object_name": "public.portfolio_photos.Designers can insert own portfolio photos"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT",
+          "permissive": "PERMISSIVE",
+          "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
+        },
+        "object_name": "public.profile_private_details.Users can insert own private details"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(user_id = ( SELECT auth.uid() AS uid))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.profile_private_details.Users can read own private details"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(user_id = ( SELECT auth.uid() AS uid))",
+          "command": "UPDATE",
+          "permissive": "PERMISSIVE",
+          "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
+        },
+        "object_name": "public.profile_private_details.Users can update own private details"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(user_type = 'designer'::text)",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.profiles.Customers can view designer profiles"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT",
+          "permissive": "PERMISSIVE",
+          "with_check": "(auth.uid() = id)"
+        },
+        "object_name": "public.profiles.Users can insert own profile"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(auth.uid() = id)",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "public.profiles.Users can read own profile"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(auth.uid() = id)",
+          "command": "UPDATE",
+          "permissive": "PERMISSIVE",
+          "with_check": "(auth.uid() = id)"
+        },
+        "object_name": "public.profiles.Users can update own profile"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "(bucket_id = 'designer-portfolios'::text)",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "storage.objects.Authenticated users can view public portfolios"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "((bucket_id = 'designer-portfolios'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+          "command": "DELETE",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "storage.objects.Designers can delete own portfolio 19y27gt_0"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "((bucket_id = 'designer-portfolios'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "storage.objects.Designers can delete own portfolio 19y27gt_1"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT",
+          "permissive": "PERMISSIVE",
+          "with_check": "((bucket_id = 'designer-portfolios'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+        },
+        "object_name": "storage.objects.Designers can upload own portfolio 19y27gt_0"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+          "command": "UPDATE",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "storage.objects.Users can update own avatar 1oj01fe_0"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+          "command": "SELECT",
+          "permissive": "PERMISSIVE",
+          "with_check": null
+        },
+        "object_name": "storage.objects.Users can update own avatar 1oj01fe_1"
+      },
+      {
+        "details": {
+          "roles": [
+            "authenticated"
+          ],
+          "using": null,
+          "command": "INSERT",
+          "permissive": "PERMISSIVE",
+          "with_check": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+        },
+        "object_name": "storage.objects.Users can upload own avatar 1oj01fe_0"
+      }
+    ]
+  },
+  {
+    "component": "trigger",
+    "total": 11,
+    "definitions": [
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER prevent_checkout_after_cancellation_trigger BEFORE UPDATE ON public.appointment_payments FOR EACH ROW EXECUTE FUNCTION prevent_checkout_after_cancellation()"
+        },
+        "object_name": "appointment_payments.prevent_checkout_after_cancellation_trigger"
+      },
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER route_payment_to_refund_trigger BEFORE UPDATE OF payment_status ON public.appointment_payments FOR EACH ROW EXECUTE FUNCTION route_payment_to_refund()"
+        },
+        "object_name": "appointment_payments.route_payment_to_refund_trigger"
+      },
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER zz_reset_reconciliation_on_payment_change_trigger BEFORE UPDATE OF payment_status ON public.appointment_payments FOR EACH ROW EXECUTE FUNCTION reset_reconciliation_on_payment_change()"
+        },
+        "object_name": "appointment_payments.zz_reset_reconciliation_on_payment_change_trigger"
+      },
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER protect_appointment_payment_trigger BEFORE INSERT OR UPDATE ON public.appointments FOR EACH ROW EXECUTE FUNCTION protect_appointment_payment()"
+        },
+        "object_name": "appointments.protect_appointment_payment_trigger"
+      },
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER protect_booking_cancellation_trigger BEFORE UPDATE OF status ON public.appointments FOR EACH ROW EXECUTE FUNCTION protect_booking_cancellation()"
+        },
+        "object_name": "appointments.protect_booking_cancellation_trigger"
+      },
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER require_payment_before_confirmation_trigger BEFORE UPDATE OF status ON public.appointments FOR EACH ROW EXECUTE FUNCTION require_payment_before_confirmation()"
+        },
+        "object_name": "appointments.require_payment_before_confirmation_trigger"
+      },
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER sync_booking_refund_pending_trigger BEFORE UPDATE OF payment_status ON public.appointments FOR EACH ROW EXECUTE FUNCTION sync_booking_refund_pending()"
+        },
+        "object_name": "appointments.sync_booking_refund_pending_trigger"
+      },
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER validate_appointment_availability_before_insert BEFORE INSERT ON public.appointments FOR EACH ROW EXECUTE FUNCTION validate_appointment_availability()"
+        },
+        "object_name": "appointments.validate_appointment_availability_before_insert"
+      },
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER validate_appointment_future_start_before_insert BEFORE INSERT ON public.appointments FOR EACH ROW EXECUTE FUNCTION validate_appointment_future_start()"
+        },
+        "object_name": "appointments.validate_appointment_future_start_before_insert"
+      },
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER validate_appointment_service_before_insert BEFORE INSERT ON public.appointments FOR EACH ROW EXECUTE FUNCTION validate_appointment_service()"
+        },
+        "object_name": "appointments.validate_appointment_service_before_insert"
+      },
+      {
+        "details": {
+          "enabled": "O",
+          "definition": "CREATE TRIGGER update_profile_private_details_timestamp_trigger BEFORE UPDATE ON public.profile_private_details FOR EACH ROW EXECUTE FUNCTION update_profile_private_details_timestamp()"
+        },
+        "object_name": "profile_private_details.update_profile_private_details_timestamp_trigger"
+      }
+    ]
+  }
+]
