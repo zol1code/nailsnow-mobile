@@ -279,7 +279,10 @@ jobs:
                       key = (component, row["object_name"])
                       if key in result:
                           raise ValueError(f"Duplicate object: {key}")
-                      result[key] = row["details"]
+                      details = dict(row["details"])
+                  if component == "function":
+                      details["definition"] = details["definition"].replace("\r\n", "\n")
+                  result[key] = details
               if observed != counts:
                   raise ValueError(f"Unexpected counts: {observed}")
               return result
